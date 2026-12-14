@@ -3260,13 +3260,13 @@ const Audio2 = (() => {
   A.update = (run, dt, G) => {
     if (!ready) return;
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
-    const gainM = quiet ? 0 : 1;
+    const gainM = (quiet || run.state !== 'run') ? 0 : 1;
     const sp = car.spec, rpm = car.rpm;
     const base = (sp.id === 'sabre' ? 62 : sp.id === 'tundra' ? 46 : sp.id === 'hopper' ? 70 : sp.id === 'pikku' ? 66 : 56);
     const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
     o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
     engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
-    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM * clamp((car.speed + car.thr * 60) / 30, 0, 1), t, 0.05);
+    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM * clamp((car.speed - 4) / 30, 0, 1), t, 0.05);
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
       skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;
@@ -3281,7 +3281,7 @@ const Audio2 = (() => {
     }
     const w = run.W.stage.weather;
     ambFilt.frequency.value = w === 'rain' ? 2600 : 500; ambFilt.type = w === 'rain' ? 'highpass' : 'lowpass';
-    ambGain.gain.setTargetAtTime((w === 'rain' ? 0.05 : w === 'sand' ? 0.12 : w === 'snow' || w === 'fog' ? 0.04 : 0.012) * gainM, t, 0.3);
+    ambGain.gain.setTargetAtTime((w === 'rain' ? 0.05 : w === 'sand' ? 0.12 : w === 'snow' || w === 'fog' ? 0.04 : 0) * gainM * clamp(car.speed / 60, 0, 1), t, 0.3);
     // crowd: loud near the start, finish and fan zones
     const tr = run.W.track; let near = 0;
     const fi = car.fi, dz = (i) => clamp(1 - Math.abs(fi - i) / 60, 0, 1);
