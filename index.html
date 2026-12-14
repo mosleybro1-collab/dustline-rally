@@ -202,6 +202,8 @@ table.board tr.lost td{background:rgba(255,90,90,.18)}
 .stlist{display:flex;flex-direction:column;gap:6px}.stlist .btn{justify-content:space-between;text-align:left}
 .bonus-h{display:flex;align-items:center;gap:14px;margin:22px 0 2px;font-family:var(--disp);font-weight:900;font-size:30px;text-transform:uppercase;color:var(--sun);letter-spacing:.02em}.bonus-h::before,.bonus-h::after{content:'';flex:1;height:2px;background:var(--line)}
 #h-dmg{font-family:var(--disp);font-weight:800;font-size:18px;line-height:1;margin-top:4px}
+#h-dbar{position:absolute;left:50%;top:calc(var(--st) + 12px);transform:translateX(-50%);width:min(30vw,260px);height:18px;background:rgba(13,15,21,.78);border:2px solid rgba(255,255,255,.25);border-radius:4px;overflow:hidden}#h-dbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#46d98a;transition:width .25s ease-out,background-color .25s}#h-dbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--pix);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px #000}#h-dbar.hit{animation:dbarHit .35s ease-out}@keyframes dbarHit{0%{transform:translateX(-50%) scale(1.15);border-color:#ff5a5a}100%{transform:translateX(-50%) scale(1)}}#h-dbar.wreck i{background:#ff3b3b;animation:dbarWreck .4s steps(2) infinite}@keyframes dbarWreck{50%{opacity:.35}}#hud.dmg #h-notes{margin-top:26px}
+@media (max-width:420px){#h-dbar{top:calc(var(--st) + 92px);width:46vw}}
 #flash{position:absolute;inset:0;pointer-events:none;background:#fff1c2;opacity:0;z-index:4}#flash.on{animation:flashA .4s ease-out}@keyframes flashA{from{opacity:.6}to{opacity:0}}
 #toast.wrapok{}
 #toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--paper);color:#15171c;font-family:var(--disp);font-weight:900;font-size:30px;padding:5px 16px 6px;border-radius:3px;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -253,6 +255,7 @@ table.board tr.lost td{background:rgba(255,90,90,.18)}
   <div id="hud" hidden>
     <div id="h-prog"><i></i></div>
     <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div><div id="h-gold" hidden></div><div id="h-dmg" hidden></div></div>
+    <div id="h-dbar" hidden><i></i><span>Damage 0%</span></div>
     <div id="h-tr" class="hbox"><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span><span id="h-unit">km/h</span></div></div>
     <button id="h-pause" aria-label="Pause"><i></i></button>
     <button id="h-reset">Reset</button>
@@ -3739,7 +3742,7 @@ const UI = (() => {
     const run = G.run, car = run.car, tr = G.W.track;
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
     { const gEl = $('h-gold'); if (run.state === 'run' && !G.attract) { const p = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI), 0, 1), gold = medalTimes(G.W.stage)[2]; if (p > 0.03) { const d = run.t + run.penalty - ((gold - 1.5) * p + 1.5 * Math.min(1, p / 0.05)); gEl.textContent = 'Gold ' + fmtDelta(d); gEl.className = d <= 0 ? 'good' : 'bad'; gEl.hidden = false; } else gEl.hidden = true; } else gEl.hidden = true; }
-    { const dEl = $('h-dmg'); if (Save.d.dmgOn && !G.attract) { const v = Math.round(run.dmg || 0); dEl.hidden = false; dEl.textContent = run.wrecked ? 'Wrecked' : 'Damage ' + v + '%'; dEl.style.color = v >= 75 ? 'var(--bad)' : v >= 40 ? '#ff8a3c' : 'var(--mute)'; } else dEl.hidden = true; }
+    { const bar = $('h-dbar'), on = !!Save.d.dmgOn && !G.attract; $('h-dmg').hidden = true; bar.hidden = !on; $('hud').classList.toggle('dmg', on); if (on) { const v = Math.round(run.dmg || 0), fill = bar.firstElementChild; fill.style.width = v + '%'; fill.style.backgroundColor = v >= 75 ? '#ff5a5a' : v >= 40 ? '#ff8a3c' : v >= 20 ? '#ffd23f' : '#46d98a'; bar.lastElementChild.textContent = run.wrecked ? 'Wrecked' : 'Damage ' + v + '%'; bar.classList.toggle('wreck', !!run.wrecked); if (v > (bar._v || 0)) { bar.classList.remove('hit'); void bar.offsetWidth; bar.classList.add('hit'); } bar._v = v; } }
     const kmh = car.speed / 7.5 * 3.6;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
