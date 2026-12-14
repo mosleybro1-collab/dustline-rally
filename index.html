@@ -223,7 +223,25 @@ table.board tr.lost td{background:rgba(255,90,90,.18)}
 @media (max-width:500px),(max-height:500px){#touch #t-left,#touch #t-right{width:90px;height:88px;bottom:calc(var(--sb) + 12px);border-radius:12px;background:rgba(13,15,21,.28)}#stage #touch #t-right{left:calc(var(--gl) + 96px)}#touch #t-left svg,#touch #t-right svg{width:36px;height:36px}}
 @media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
-@media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}}
+@keyframes scrIn{from{opacity:0}to{opacity:1}}
+@keyframes upIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.screen.anim{animation:scrIn .2s ease-out}
+.screen.anim .bar{animation:slideIn .28s cubic-bezier(.2,.8,.2,1)}
+.screen.anim .wrap,.screen.anim .set{animation:upIn .32s cubic-bezier(.2,.8,.2,1)}
+.screen.anim .dlg{animation:popIn .24s cubic-bezier(.2,.8,.2,1)}
+.screen.anim .rgrid>*,.screen.anim .stages>*,.screen.anim .set>*{animation:upIn .36s cubic-bezier(.2,.8,.2,1) backwards}
+.screen.anim .rgrid>:nth-child(2),.screen.anim .stages>:nth-child(2),.screen.anim .set>:nth-child(2){animation-delay:.04s}
+.screen.anim .rgrid>:nth-child(3),.screen.anim .stages>:nth-child(3),.screen.anim .set>:nth-child(3){animation-delay:.08s}
+.screen.anim .rgrid>:nth-child(4),.screen.anim .set>:nth-child(4){animation-delay:.12s}
+.screen.anim .rgrid>:nth-child(5),.screen.anim .set>:nth-child(5){animation-delay:.16s}
+.screen.anim .rgrid>:nth-child(6),.screen.anim .set>:nth-child(6){animation-delay:.2s}
+.screen.anim .rgrid>:nth-child(n+7),.screen.anim .set>:nth-child(n+7){animation-delay:.24s}
+.screen.anim .rtime .big{animation:popIn .4s .1s cubic-bezier(.2,1.4,.4,1) backwards}
+.screen.anim .turn canvas{animation:popIn .4s cubic-bezier(.2,1.3,.4,1)}
+#s-title.anim .logo{animation:slideIn .45s cubic-bezier(.2,.8,.2,1)}#s-title.anim .tmenu{animation:upIn .45s .08s cubic-bezier(.2,.8,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}.screen.anim,.screen.anim *{animation:none!important}}
 </style>
 <div id="stage">
   <canvas id="game"></canvas>
@@ -3383,6 +3401,7 @@ const UI = (() => {
   U.endReplay = () => { if (G.state !== 'replay') return; const R = G.replay; G.replay = null; G.ghost = R.ghost; $('replay').hidden = true; G.state = 'race'; applySettings(); show('results', results); };
   function show(name, arg) {
     applyCustomCar(); applyCustomPaints();
+    const prevScreen = screen;
     screen = name;
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
@@ -3390,6 +3409,7 @@ const UI = (() => {
     if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause'))) && !(name === 'garage' && (arg === 'pause' || (!arg && garageFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
+    if (name !== prevScreen && ui.firstElementChild) ui.firstElementChild.classList.add('anim');
     if (AFTER[name]) AFTER[name](arg);
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode) first.focus({ preventScroll: true });
@@ -3537,7 +3557,7 @@ const UI = (() => {
       case 'gnext': Audio2.click(); garageIdx = (garageIdx + 1) % CARS.length; show('garage'); break;
       case 'paint': Audio2.click(); Save.d.paint[CARS[garageIdx].id] = +v; Save.store(); show('garage'); break;
       case 'sticky': Save.d.sticky = el.checked ? 1 : 0; Save.store(); show('garage'); break;
-      case 'gselect': Audio2.click(); Save.d.car = CARS[garageIdx].id; Save.store(); show('garage'); break;
+      case 'gselect': Audio2.click(); Save.d.car = CARS[garageIdx].id; Save.store(); act(garageFrom === 'rally' ? 'rally' : garageFrom === 'pause' ? 'gback' : 'title'); break;
       case 'gbuy': { const c = CARS[garageIdx]; if (Save.d.credits >= c.price) { Save.d.credits -= c.price; Save.d.owned[c.id] = 1; Save.d.car = c.id; Save.store(); Audio2.buy(); show('garage'); } else Audio2.deny(); } break;
       case 'settings': Audio2.click(); confirmReset = false; show('settings', v || 'title'); break;
       case 'set': {
