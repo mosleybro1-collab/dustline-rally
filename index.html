@@ -136,7 +136,7 @@ table.board .fl{display:inline-flex;width:16px;height:11px;margin-right:7px;vert
 .seg button{padding:8px 12px;font-weight:700;font-size:14px;min-height:40px;min-width:48px}
 .seg button.on{background:var(--paper);color:#15171c}
 input[type=range]{width:150px;accent-color:var(--hot);height:32px}
-.stat input[type=range]{width:100%;height:18px;margin:0}.ccrow{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.ccrow .pix{color:var(--mute);width:96px}.ccrow .seg{flex-wrap:wrap}.ccrow .seg button{min-width:0;padding:6px 10px;font-size:13px;min-height:34px}
+.stat input[type=range]{width:100%;height:18px;margin:0}.ccrow{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.ccrow .pix{color:var(--mute);width:96px}.ccrow .seg{flex-wrap:wrap}#ccname{flex:1;min-width:0;font:inherit;font-weight:700;font-size:16px;background:rgba(255,255,255,.08);border:2px solid var(--line);border-radius:4px;color:var(--paper);padding:6px 10px;-webkit-user-select:text;user-select:text}.ccrow .seg button{min-width:0;padding:6px 10px;font-size:13px;min-height:34px}
 
 /* results */
 .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -224,23 +224,23 @@ table.board tr.lost td{background:rgba(255,90,90,.18)}
 @media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
 @media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
 @keyframes scrIn{from{opacity:0}to{opacity:1}}
-@keyframes upIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
-.screen.anim{animation:scrIn .2s ease-out}
-.screen.anim .bar{animation:slideIn .28s cubic-bezier(.2,.8,.2,1)}
-.screen.anim .wrap,.screen.anim .set{animation:upIn .32s cubic-bezier(.2,.8,.2,1)}
-.screen.anim .dlg{animation:popIn .24s cubic-bezier(.2,.8,.2,1)}
-.screen.anim .rgrid>*,.screen.anim .stages>*,.screen.anim .set>*{animation:upIn .36s cubic-bezier(.2,.8,.2,1) backwards}
-.screen.anim .rgrid>:nth-child(2),.screen.anim .stages>:nth-child(2),.screen.anim .set>:nth-child(2){animation-delay:.04s}
-.screen.anim .rgrid>:nth-child(3),.screen.anim .stages>:nth-child(3),.screen.anim .set>:nth-child(3){animation-delay:.08s}
-.screen.anim .rgrid>:nth-child(4),.screen.anim .set>:nth-child(4){animation-delay:.12s}
-.screen.anim .rgrid>:nth-child(5),.screen.anim .set>:nth-child(5){animation-delay:.16s}
-.screen.anim .rgrid>:nth-child(6),.screen.anim .set>:nth-child(6){animation-delay:.2s}
-.screen.anim .rgrid>:nth-child(n+7),.screen.anim .set>:nth-child(n+7){animation-delay:.24s}
+@keyframes upIn{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.screen.anim{animation:scrIn .3s ease-out}
+.screen.anim .bar{animation:slideIn .45s cubic-bezier(.2,.8,.2,1)}
+.screen.anim .wrap,.screen.anim .set{animation:upIn .5s cubic-bezier(.2,.8,.2,1)}
+.screen.anim .dlg{animation:popIn .35s cubic-bezier(.2,1.2,.4,1)}
+.screen.anim .rgrid>*,.screen.anim .stages>*,.screen.anim .set>*{animation:upIn .55s cubic-bezier(.2,.8,.2,1) backwards}
+.screen.anim .rgrid>:nth-child(2),.screen.anim .stages>:nth-child(2),.screen.anim .set>:nth-child(2){animation-delay:.06s}
+.screen.anim .rgrid>:nth-child(3),.screen.anim .stages>:nth-child(3),.screen.anim .set>:nth-child(3){animation-delay:.12s}
+.screen.anim .rgrid>:nth-child(4),.screen.anim .set>:nth-child(4){animation-delay:.18s}
+.screen.anim .rgrid>:nth-child(5),.screen.anim .set>:nth-child(5){animation-delay:.24s}
+.screen.anim .rgrid>:nth-child(6),.screen.anim .set>:nth-child(6){animation-delay:.3s}
+.screen.anim .rgrid>:nth-child(n+7),.screen.anim .set>:nth-child(n+7){animation-delay:.36s}
 .screen.anim .rtime .big{animation:popIn .4s .1s cubic-bezier(.2,1.4,.4,1) backwards}
 .screen.anim .turn canvas{animation:popIn .4s cubic-bezier(.2,1.3,.4,1)}
-#s-title.anim .logo{animation:slideIn .45s cubic-bezier(.2,.8,.2,1)}#s-title.anim .tmenu{animation:upIn .45s .08s cubic-bezier(.2,.8,.2,1) backwards}
+#s-title.anim .logo{animation:slideIn .6s cubic-bezier(.2,.8,.2,1)}#s-title.anim .tmenu{animation:upIn .6s .12s cubic-bezier(.2,.8,.2,1) backwards}
 @media (prefers-reduced-motion:reduce){#h-count.pop{animation:none}.screen.anim,.screen.anim *{animation:none!important}}
 </style>
 <div id="stage">
@@ -467,7 +467,7 @@ class Vox {
 // ---------- cars ----------
 // Model space: x runs rear (0) to nose (L-1), y across, z up.
 const CARS = [
-  { id: 'pikku', name: 'Pikku 1300', tag: 'Front-drive hatch. Light, honest, hard to upset.', price: 0,
+  { id: 'pikku', name: 'Mini Cooper S', short: 'Mini', tag: 'Front-drive giant-killer that won the 1964 Monte Carlo Rally. Light and hard to upset.', price: 0,
     L: 26, W: 13, hood: 4, roof: 8, cab0: 1, cab1: 17, rakeF: 1.0, rakeR: 0.4, nose: 2, tail: 0, wr: 3, wf: 18, spoiler: 'lip',
     power: 0.80, top: 0.84, grip: 0.96, steer: 1.04, loose: 0.95, drive: 'fwd',
     paints: [
@@ -476,7 +476,7 @@ const CARS = [
       { body: 0x3fa66b, acc: 0xf0ede4, style: 'center' },
       { body: 0xd9483b, acc: 0xf0ede4, style: 'split' },
       { body: 0x49b8d8, acc: 0xf6c42d, style: 'side' } ] },
-  { id: 'volpe', name: 'Volpe GT', tag: 'Rear-drive coupe. Loves to go sideways.', price: 3500,
+  { id: 'volpe', name: 'Fiat Abarth 124 Rally', short: 'Fiat 124', tag: 'Rear-drive Italian rally car. Loves to go sideways.', price: 3500,
     L: 29, W: 13, hood: 4, roof: 7, cab0: 6, cab1: 18, rakeF: 1.3, rakeR: 1.7, nose: 3, tail: 0, wr: 4, wf: 21, spoiler: 'duck',
     power: 0.92, top: 0.93, grip: 0.92, steer: 1.10, loose: 0.9, drive: 'rwd',
     paints: [
@@ -485,7 +485,7 @@ const CARS = [
       { body: 0x23262e, acc: 0xe8b43a, style: 'side' },
       { body: 0x2e8f8a, acc: 0xf3efe6, style: 'band' },
       { body: 0xe07b2c, acc: 0x23262e, style: 'twin' } ] },
-  { id: 'tundra', name: 'Tundra 4x4', tag: 'Tall, heavy, unstoppable on loose ground.', price: 8000,
+  { id: 'tundra', name: 'Land Rover Defender 110', short: 'Defender', tag: 'Tall, heavy four-by-four. Unstoppable on loose ground.', price: 8000,
     L: 28, W: 14, hood: 5, roof: 10, cab0: 1, cab1: 19, rakeF: 0.6, rakeR: 0.0, nose: 1, tail: 0, wr: 3, wf: 20, spoiler: 'rack', lift: 1,
     power: 0.90, top: 0.86, grip: 1.04, steer: 0.92, loose: 1.16, drive: 'awd',
     paints: [
@@ -494,7 +494,7 @@ const CARS = [
       { body: 0xe9e2cf, acc: 0xd9483b, acc2: 0x2c5fb8, style: 'side' },
       { body: 0x3b3f4a, acc: 0xf6c42d, style: 'center' },
       { body: 0xb5532e, acc: 0xe9e2cf, style: 'split' } ] },
-  { id: 'kestrel', name: 'Kestrel RS', tag: 'All-wheel-drive rally weapon. Grip everywhere.', price: 15000,
+  { id: 'kestrel', name: 'Subaru Impreza WRC', short: 'Impreza', tag: 'All-wheel-drive rally weapon from the blue-and-gold era. Grip everywhere.', price: 15000,
     L: 28, W: 14, hood: 4, roof: 8, cab0: 3, cab1: 19, rakeF: 1.5, rakeR: 1.0, nose: 3, tail: 0, wr: 3, wf: 20, spoiler: 'wing', scoop: 1,
     power: 1.05, top: 1.0, grip: 1.08, steer: 1.05, loose: 1.06, drive: 'awd',
     paints: [
@@ -503,7 +503,7 @@ const CARS = [
       { body: 0x8a2be2, acc: 0xf0ede4, style: 'band' },
       { body: 0xe2452b, acc: 0x1d1d24, style: 'center' },
       { body: 0x1d1d24, acc: 0x7be04a, style: 'side' } ] },
-  { id: 'sabre', name: 'Sabre S4', tag: 'Mid-engined monster. Enormous power, tiny margin.', price: 26000,
+  { id: 'sabre', name: 'Lancia Delta S4', short: 'Delta S4', tag: 'Mid-engined Group B monster, supercharged and turbocharged. Enormous power, tiny margin.', price: 26000,
     L: 30, W: 15, hood: 3, roof: 7, cab0: 9, cab1: 20, rakeF: 2.0, rakeR: 0.8, nose: 4, tail: 0, wr: 4, wf: 22, spoiler: 'bigwing', scoop: 1, wide: 1,
     power: 1.22, top: 1.1, grip: 1.03, steer: 1.12, loose: 1.0, drive: 'awd',
     paints: [
@@ -512,13 +512,41 @@ const CARS = [
       { body: 0xd9483b, acc: 0xf0ede4, style: 'twin' },
       { body: 0x1d2f6f, acc: 0xf08a2c, style: 'side' },
       { body: 0x2bb673, acc: 0xf0ede4, style: 'band' } ] },
-  { id: 'hopper', name: 'Dune Hopper', tag: 'Long-travel buggy. Floats over sand and bumps.', price: 12000,
+  { id: 'hopper', name: 'Meyers Manx', short: 'Manx', tag: 'The original VW-based dune buggy. Floats over sand and bumps.', price: 12000,
     L: 25, W: 15, hood: 3, roof: 8, wr: 2, wf: 18, buggy: 1,
     power: 0.98, top: 0.9, grip: 0.98, steer: 1.0, loose: 1.3, drive: 'rwd',
     paints: [
       { body: 0xf08a2c, acc: 0x1d1d24 }, { body: 0x49b8d8, acc: 0xf0ede4 }, { body: 0xd9483b, acc: 0xf6c42d },
       { body: 0x7be04a, acc: 0x1d1d24 }, { body: 0xf0ede4, acc: 0xd9483b } ] },
 ];
+CARS.push(
+  { id: 'quattro', name: 'Audi Sport Quattro S1 E2', short: 'Quattro', tag: 'Group B four-wheel drive with a turbo five-cylinder. Huge wings, huge grip.', price: 0,
+    L: 27, W: 15, hood: 4, roof: 8, cab0: 3, cab1: 17, rakeF: 1.4, rakeR: 0.8, nose: 3, tail: 0, wr: 3, wf: 19, spoiler: 'bigwing', scoop: 1, wide: 1,
+    power: 1.15, top: 1.05, grip: 1.07, steer: 0.97, loose: 1.12, drive: 'awd',
+    paints: [
+      { body: 0xf0ede4, acc: 0xd9483b, acc2: 0xf6c42d, style: 'side' },
+      { body: 0xf0ede4, acc: 0x1d1d24, acc2: 0xd9483b, style: 'band' },
+      { body: 0xc7352e, acc: 0xf0ede4, style: 'split' },
+      { body: 0x1d1d24, acc: 0xf6c42d, style: 'center' },
+      { body: 0xd8c9a0, acc: 0x1d2f6f, style: 'side' } ] },
+  { id: 'escort', name: 'Ford Escort RS1800', short: 'Escort', tag: 'Boxy rear-drive Mk2 that won the 1981 drivers title. The classic sideways car.', price: 0,
+    L: 27, W: 13, hood: 4, roof: 8, cab0: 4, cab1: 18, rakeF: 0.9, rakeR: 0.5, nose: 2, tail: 0, wr: 3, wf: 20, spoiler: 'lip',
+    power: 0.95, top: 0.92, grip: 0.93, steer: 1.13, loose: 0.97, drive: 'rwd',
+    paints: [
+      { body: 0xf0ede4, acc: 0x2c5fb8, acc2: 0xd9483b, style: 'side' },
+      { body: 0x2c5fb8, acc: 0xf0ede4, style: 'twin' },
+      { body: 0xf6c42d, acc: 0x1d1d24, style: 'band' },
+      { body: 0x2e8f8a, acc: 0xf0ede4, style: 'center' },
+      { body: 0xd9483b, acc: 0xf0ede4, style: 'twin' } ] },
+  { id: 'stratos', name: 'Lancia Stratos HF', short: 'Stratos', tag: 'Mid-engined wedge with a Ferrari V6. Short, twitchy and very quick to turn.', price: 0,
+    L: 24, W: 14, hood: 3, roof: 7, cab0: 7, cab1: 17, rakeF: 2.2, rakeR: 1.2, nose: 4, tail: 0, wr: 3, wf: 18, spoiler: 'duck', wide: 1,
+    power: 1.05, top: 1.0, grip: 0.98, steer: 1.22, loose: 0.95, drive: 'rwd',
+    paints: [
+      { body: 0xf0ede4, acc: 0x2bb673, acc2: 0xd9483b, style: 'center' },
+      { body: 0xd9483b, acc: 0xf0ede4, style: 'band' },
+      { body: 0xf6c42d, acc: 0x1d1d24, style: 'side' },
+      { body: 0x1d2f6f, acc: 0xf6c42d, style: 'split' },
+      { body: 0xe07b2c, acc: 0x23262e, style: 'twin' } ] });
 CARS.push(Object.assign({}, CARS[3], { id: 'custom', name: 'Custom build', tag: 'Your own build. Set every stat, the drive and the body yourself.', price: 0, paints: CARS[3].paints.map(p => Object.assign({}, p)) }));
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
@@ -3359,11 +3387,12 @@ const UI = (() => {
   // ----- screens -----
   let garageSnap = '';
   const carSnap = () => Save.d.car + ':' + (Save.d.paint[Save.d.car] || 0) + ':' + (Save.d.sticky ? 1 : 0) + ':' + JSON.stringify((Save.d.custom || {})[Save.d.car] || '');
-  const SHAPE = ['L', 'W', 'hood', 'roof', 'cab0', 'cab1', 'rakeF', 'rakeR', 'nose', 'tail', 'wr', 'wf', 'spoiler', 'scoop', 'wide', 'lift', 'buggy'], BODIES = ['pikku', 'volpe', 'tundra', 'kestrel', 'sabre', 'hopper'];
+  const SHAPE = ['L', 'W', 'hood', 'roof', 'cab0', 'cab1', 'rakeF', 'rakeR', 'nose', 'tail', 'wr', 'wf', 'spoiler', 'scoop', 'wide', 'lift', 'buggy'], BODIES = ['pikku', 'volpe', 'tundra', 'kestrel', 'sabre', 'hopper', 'quattro', 'escort', 'stratos'];
   function ccData() { if (!Save.d.cc) Save.d.cc = { body: 'kestrel', power: 1.05, top: 1.0, grip: 1.08, steer: 1.05, loose: 1.06, drive: 'awd' }; return Save.d.cc; }
   function applyCustomCar() {
     const cc = ccData(), c = CAR_BY_ID.custom, base = CAR_BY_ID[cc.body] || CAR_BY_ID.kestrel;
     for (const k of ['power', 'top', 'grip', 'steer', 'loose', 'drive']) c[k] = cc[k];
+    c.name = (cc.name || '').trim() || 'Custom build'; c.short = 'Custom';
     if (c._body !== base.id) {
       c._body = base.id;
       for (const k of SHAPE) { if (base[k] === undefined) delete c[k]; else c[k] = base[k]; }
@@ -3373,9 +3402,10 @@ const UI = (() => {
   }
   function customControls(c) {
     const sl = (k, label, lo, hi) => '<div class="stat"><span>' + label + '</span><input type="range" class="ccs" data-k="' + k + '" min="' + lo + '" max="' + hi + '" step="0.01" value="' + c[k] + '" aria-label="' + label + '"></div>';
-    return sl('power', 'Power', 0.7, 1.6) + sl('top', 'Top speed', 0.75, 1.4) + sl('grip', 'Grip', 0.85, 1.4) + sl('steer', 'Steering', 0.85, 1.4) + sl('loose', 'Loose ground', 0.85, 1.6) +
+    return '<div class="ccrow"><span class="pix">Name</span><input id="ccname" maxlength="22" autocomplete="off" value="' + (ccData().name || '') + '" placeholder="Custom build" aria-label="Car name"></div>' +
+      sl('power', 'Power', 0.7, 1.6) + sl('top', 'Top speed', 0.75, 1.4) + sl('grip', 'Grip', 0.85, 1.4) + sl('steer', 'Steering', 0.85, 1.4) + sl('loose', 'Loose ground', 0.85, 1.6) +
       '<div class="ccrow"><span class="pix">Drive</span><div class="seg">' + ['fwd', 'rwd', 'awd'].map(d => '<button data-a="ccdrive" data-v="' + d + '" class="' + (c.drive === d ? 'on' : '') + '">' + d.toUpperCase() + '</button>').join('') + '</div></div>' +
-      '<div class="ccrow"><span class="pix">Body</span><div class="seg">' + BODIES.map(b => '<button data-a="ccbody" data-v="' + b + '" class="' + (ccData().body === b ? 'on' : '') + '">' + CAR_BY_ID[b].name.split(' ')[0] + '</button>').join('') + '</div></div>';
+      '<div class="ccrow"><span class="pix">Body</span><div class="seg">' + BODIES.map(b => '<button data-a="ccbody" data-v="' + b + '" class="' + (ccData().body === b ? 'on' : '') + '">' + CAR_BY_ID[b].short + '</button>').join('') + '</div></div>';
   }
   function applyCustomPaints() {
     const cu = Save.d.custom || {};
@@ -3527,6 +3557,7 @@ const UI = (() => {
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     garage() {
       const upd = (store) => { const c = CARS[garageIdx]; Save.d.custom = Save.d.custom || {}; Save.d.custom[c.id] = { body: hex($('cbody').value), acc: hex($('cacc').value) }; Save.d.paint[c.id] = 5; applyCustomPaints(); if (store) { Save.store(); show('garage'); } };
+      { const nm = $('ccname'); if (nm) { nm.addEventListener('input', () => { ccData().name = nm.value.replace(/[<>&"']/g, ''); applyCustomCar(); const h = document.querySelector('.ginfo h3'); if (h) h.textContent = CAR_BY_ID.custom.name; }); nm.addEventListener('change', () => Save.store()); } }
       document.querySelectorAll('.ccs').forEach(el => { el.addEventListener('input', () => { ccData()[el.dataset.k] = +el.value; applyCustomCar(); }); el.addEventListener('change', () => Save.store()); });
       for (const id of ['cbody', 'cacc']) { const el = $(id); if (el) { el.addEventListener('input', () => upd(false)); el.addEventListener('change', () => upd(true)); } }
     },
@@ -3742,6 +3773,7 @@ const UI = (() => {
   function quickRestart() { const now = performance.now(); if (now - restartTap < 1000) { restartTap = 0; toastT = 0; $('toast').classList.remove('on'); startStage(G.W.stage.id); } else { restartTap = now; toast('Press again to restart'); } }
   function bindInput() {
     window.addEventListener('keydown', (e) => {
+      if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
       const k = KEYMAP[e.code];
       const racing = G.state === 'race';
       if (k && (racing || G.state === 'paused')) { keys[k] = true; e.preventDefault(); if (touchMode && racing) { /* keyboard on a touch laptop: keep pads */ } }
