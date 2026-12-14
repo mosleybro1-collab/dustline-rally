@@ -558,15 +558,15 @@ CARS.push(
       { body: 0xf6c42d, acc: 0x1d1d24, style: 'side' },
       { body: 0x1d2f6f, acc: 0xf6c42d, style: 'split' },
       { body: 0xe07b2c, acc: 0x23262e, style: 'twin' } ] },
-  { id: 'raptor', name: 'Ford F-150 Raptor R', short: 'Raptor R', tag: 'Supercharged 5.2-litre V8, 720 hp and long-travel suspension. Built for the dunes.', price: 0,
-    L: 32, W: 16, hood: 6, roof: 12, cab0: 9, cab1: 21, rakeF: 0.7, rakeR: 0.2, nose: 2, tail: 0, wr: 4, wf: 24, spoiler: 'rack', lift: 2,
-    power: 1.25, top: 1.02, grip: 0.95, steer: 0.92, loose: 1.45, drive: 'awd',
+  { id: 'raptor', name: 'Ford Raptor', short: 'Raptor', tag: 'Lifted crew-cab desert truck: supercharged V8, huge tires, long-travel suspension. The fastest thing in the dunes.', price: 0, truck: 1,
+    L: 35, W: 17, hood: 6, roof: 14, cab0: 13, cab1: 24, rakeF: 0.6, rakeR: 0, nose: 0, tail: 0, wr: 4, wf: 26, lift: 3,
+    power: 1.45, top: 1.18, grip: 0.98, steer: 0.95, loose: 1.5, drive: 'awd',
     paints: [
-      { body: 0xe86a1e, acc: 0x1d1d24, style: 'side' },
-      { body: 0xf0efea, acc: 0x1d1d24, style: 'band' },
-      { body: 0x8a8e94, acc: 0xe86a1e, style: 'side' },
-      { body: 0x5f6f7c, acc: 0xf0efea, style: 'split' },
-      { body: 0x4a5a44, acc: 0x1d1d24, style: 'band' } ] });
+      { body: 0xc8202a, acc: 0x1c1c21 },
+      { body: 0xe86a1e, acc: 0x1c1c21 },
+      { body: 0xf0efea, acc: 0xc8202a },
+      { body: 0x5f6f7c, acc: 0xe86a1e },
+      { body: 0x26262c, acc: 0xc8202a } ] });
 CARS.push(Object.assign({}, CARS[3], { id: 'custom', name: 'Custom build', tag: 'Your own build. Set every stat, the drive and the body yourself.', price: 0, paints: CARS[3].paints.map(p => Object.assign({}, p)) }));
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
@@ -575,6 +575,7 @@ function buildCarVox(sp, pt, o) {
   const TY = 0x16161b, RIM = 0x9a9aa6, DK = 0x25252d, GL = 0x27364f, GLF = 0x3b5578, HEAD = 0xfff2b0, TAIL = 0xe0262c;
   const B = pt.body, L = sp.L, W = sp.W;
   if (sp.buggy) return buildBuggyVox(sp, pt);
+  if (sp.truck) return buildTruckVox(sp, pt);
   const lift = sp.lift || 0, z0 = 1 + lift, hood = sp.hood + lift, roof = sp.roof + lift;
   const v = new Vox(L, W, roof + 4);
   v.box(0, 0, z0, L, W, hood + 1, B);
@@ -662,6 +663,48 @@ function buildCarVox(sp, pt, o) {
   return v;
 }
 
+// lifted crew-cab desert pickup: big tyres, black flares, light bar
+function buildTruckVox(sp, pt) {
+  const TY = 0x141418, RIM = 0x232329, BK = 0x1c1c21, GL = 0x26344a, GLF = 0x3a5070, HEAD = 0xfff6d8, AMB = 0xffb02e, TAIL = 0xe0262c;
+  const B = pt.body, A = pt.acc, L = sp.L, W = sp.W, cy = (W - 1) / 2;
+  const v = new Vox(L, W, 17);
+  // frame
+  v.box(2, 3, 3, L - 2, W - 3, 4, BK);
+  // bed (x 1..12): floor, walls, tailgate
+  v.box(1, 2, 4, 13, W - 2, 9, B); v.cut(2, 3, 6, 12, W - 3, 9); v.box(2, 3, 6, 12, W - 3, 7, 0x2a2a30);
+  // cab (x 13..24)
+  v.box(13, 2, 4, 25, W - 2, 10, B);
+  for (let z = 10; z <= 14; z++) { const xb = 24 - Math.round((z - 10) * 0.55); for (let x = 13; x <= xb; x++) for (let y = 2; y <= W - 3; y++) { const edge = y === 2 || y === W - 3; let c = z === 14 ? B : (x === 13 || x === xb || (edge && (x === 18 || x === 19))) ? B : (x >= xb - 1 ? GLF : GL); if (z === 14 && (x === 13 || y === 2 || y === W - 3)) c = shadeCol(B, 0.85); v.set(x, y, z, c); } }
+  // roof clearance lamps
+  for (let y = Math.round(cy) - 3; y <= Math.round(cy) + 3; y += 2) v.set(22, y, 15, AMB, 2);
+  // hood (x 25..L-2) with black vents
+  v.box(25, 2, 4, L - 1, W - 2, 10, B);
+  v.box(L - 3, 2, 9, L - 1, W - 2, 10, shadeCol(B, 0.9));
+  for (const y of [Math.round(cy) - 3, Math.round(cy) + 3]) v.box(27, y, 10, 31, y + 1, 11, BK);
+  // grille, headlights, DRL
+  v.box(L - 1, 3, 5, L, W - 3, 9, BK);
+  for (let y = 5; y <= W - 6; y += 2) v.set(L - 1, y, 7, 0xe8e8ea);
+  for (const y of [2, 3, W - 4, W - 3]) { v.set(L - 1, y, 8, HEAD, 2); v.set(L - 1, y, 7, AMB, 2); }
+  // front bumper with LED light bar, skid plate
+  v.box(L - 2, 1, 3, L, W - 1, 5, BK); for (let y = 4; y <= W - 5; y++) v.set(L - 1, y, 4, 0xf4fbff, 2);
+  v.box(L - 4, 4, 2, L - 1, W - 4, 3, 0x55555c);
+  // rear bumper and tail lamps
+  v.box(0, 2, 3, 1, W - 2, 5, BK);
+  for (const y of [2, W - 3]) for (let z = 6; z <= 8; z++) v.set(0, y, z, TAIL, 2);
+  // black rocker and lower doors
+  v.box(13, 1, 4, 25, 2, 5, BK); v.box(13, W - 2, 4, 25, W - 1, 5, BK);
+  // side accent stripe
+  for (const y of [1, W - 2]) for (let x = 14; x <= 30; x++) v.set(x, y, 6, A);
+  // mirrors
+  v.box(23, 0, 10, 25, 1, 12, BK); v.box(23, W - 1, 10, 25, W, 12, BK);
+  // big tyres outside the body with black fender flares
+  for (const wx of [sp.wr, sp.wf]) for (const y of [0, W - 2]) {
+    v.box(wx + 1, y, 0, wx + 6, y + 2, 1, TY); v.box(wx, y, 1, wx + 7, y + 2, 6, TY); v.box(wx + 1, y, 6, wx + 6, y + 2, 7, TY);
+    const yo = y === 0 ? 0 : W - 1; v.box(wx + 2, yo, 2, wx + 5, yo + 1, 5, RIM); v.set(wx + 3, yo, 3, 0x3a3a44);
+    const yf = y === 0 ? 1 : W - 2; v.box(wx - 1, yf, 7, wx + 8, yf + 1, 9, BK); v.box(wx - 1, yf, 5, wx, yf + 1, 7, BK); v.box(wx + 7, yf, 5, wx + 8, yf + 1, 7, BK);
+  }
+  return v;
+}
 function buildBuggyVox(sp, pt) {
   const TY = 0x16161b, RIM = 0xb0b0ba, DK = 0x25252d, FR = 0x33333c, B = pt.body, L = sp.L, W = sp.W;
   const v = new Vox(L, W, 13);
@@ -3558,7 +3601,7 @@ const UI = (() => {
   // ----- screens -----
   let garageSnap = '';
   const carSnap = () => Save.d.car + ':' + (Save.d.paint[Save.d.car] || 0) + ':' + (Save.d.sticky ? 1 : 0) + ':' + JSON.stringify((Save.d.custom || {})[Save.d.car] || '');
-  const SHAPE = ['L', 'W', 'hood', 'roof', 'cab0', 'cab1', 'rakeF', 'rakeR', 'nose', 'tail', 'wr', 'wf', 'spoiler', 'scoop', 'wide', 'lift', 'buggy'], BODIES = ['pikku', 'volpe', 'tundra', 'kestrel', 'sabre', 'hopper', 'quattro', 'escort', 'stratos', 'raptor'];
+  const SHAPE = ['L', 'W', 'hood', 'roof', 'cab0', 'cab1', 'rakeF', 'rakeR', 'nose', 'tail', 'wr', 'wf', 'spoiler', 'scoop', 'wide', 'lift', 'buggy', 'truck'], BODIES = ['pikku', 'volpe', 'tundra', 'kestrel', 'sabre', 'hopper', 'quattro', 'escort', 'stratos', 'raptor'];
   function ccData() { if (!Save.d.cc) Save.d.cc = { body: 'kestrel', power: 1.05, top: 1.0, grip: 1.08, steer: 1.05, loose: 1.06, drive: 'awd' }; return Save.d.cc; }
   function applyCustomCar() {
     const cc = ccData(), c = CAR_BY_ID.custom, base = CAR_BY_ID[cc.body] || CAR_BY_ID.kestrel;
