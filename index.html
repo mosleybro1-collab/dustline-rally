@@ -113,7 +113,7 @@ table.board .fl{display:inline-flex;width:16px;height:11px;margin-right:7px;vert
 .carpick span{font-size:13px;color:var(--mute);font-weight:500}
 
 /* garage */
-.gar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.gar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:700px){.gar{grid-template-columns:minmax(0,1fr)}}
 .turn{position:relative;display:flex;align-items:center;justify-content:center;gap:6px}
 .turn canvas{width:min(100%,400px);aspect-ratio:4/3;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 62%,rgba(255,255,255,.14),transparent 62%)}
@@ -203,6 +203,8 @@ table.board tr.lost td{background:rgba(255,90,90,.18)}
 .bonus-h{display:flex;align-items:center;gap:14px;margin:22px 0 2px;font-family:var(--disp);font-weight:900;font-size:30px;text-transform:uppercase;color:var(--sun);letter-spacing:.02em}.bonus-h::before,.bonus-h::after{content:'';flex:1;height:2px;background:var(--line)}
 #h-dmg{font-family:var(--disp);font-weight:800;font-size:18px;line-height:1;margin-top:4px}
 #h-dbar{position:absolute;left:50%;top:calc(var(--st) + 12px);transform:translateX(-50%);width:min(30vw,260px);height:18px;background:rgba(13,15,21,.78);border:2px solid rgba(255,255,255,.25);border-radius:4px;overflow:hidden}#h-dbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#46d98a;transition:width .25s ease-out,background-color .25s}#h-dbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--pix);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px #000}#h-dbar.hit{animation:dbarHit .35s ease-out}@keyframes dbarHit{0%{transform:translateX(-50%) scale(1.15);border-color:#ff5a5a}100%{transform:translateX(-50%) scale(1)}}#h-dbar.wreck i{background:#ff3b3b;animation:dbarWreck .4s steps(2) infinite}@keyframes dbarWreck{50%{opacity:.35}}#hud.dmg #h-notes{margin-top:26px}
+#h-comp{position:absolute;left:50%;top:calc(var(--st) + 40px);transform:translateX(-50%);text-align:center;pointer-events:none}#h-comp i{display:block;width:54px;height:54px;margin:0 auto;color:var(--hot);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}#h-comp i svg{width:100%;height:100%}#h-comp span{display:block;font-family:var(--disp);font-weight:800;font-size:20px;line-height:1;color:#fff;text-shadow:0 1px 3px #000;margin-top:2px}
+@media (max-width:420px){#h-comp{top:calc(var(--st) + 118px)}}
 @media (max-width:420px){#h-dbar{top:calc(var(--st) + 92px);width:46vw}}
 #flash{position:absolute;inset:0;pointer-events:none;background:#fff1c2;opacity:0;z-index:4}#flash.on{animation:flashA .4s ease-out}@keyframes flashA{from{opacity:.6}to{opacity:0}}
 #toast.wrapok{}
@@ -256,6 +258,7 @@ table.board tr.lost td{background:rgba(255,90,90,.18)}
     <div id="h-prog"><i></i></div>
     <div id="h-tl" class="hbox"><div class="pix" style="color:var(--mute)" id="h-ss">SS1</div><div id="h-time">0:00.00</div><div id="h-delta" hidden></div><div id="h-gold" hidden></div><div id="h-dmg" hidden></div></div>
     <div id="h-dbar" hidden><i></i><span>Damage 0%</span></div>
+    <div id="h-comp" hidden><i><svg viewBox="0 0 24 24"><path d="M12 1l7 19-7-4.5L5 20z" fill="currentColor" stroke="#11131a" stroke-width="1.2" stroke-linejoin="round"/></svg></i><span></span></div>
     <div id="h-tr" class="hbox"><div id="h-speed">0</div><div class="pix u"><span id="h-gear">1</span><span id="h-unit">km/h</span></div></div>
     <button id="h-pause" aria-label="Pause"><i></i></button>
     <button id="h-reset">Reset</button>
@@ -554,7 +557,16 @@ CARS.push(
       { body: 0xd9483b, acc: 0xf0ede4, style: 'band' },
       { body: 0xf6c42d, acc: 0x1d1d24, style: 'side' },
       { body: 0x1d2f6f, acc: 0xf6c42d, style: 'split' },
-      { body: 0xe07b2c, acc: 0x23262e, style: 'twin' } ] });
+      { body: 0xe07b2c, acc: 0x23262e, style: 'twin' } ] },
+  { id: 'raptor', name: 'Ford F-150 Raptor R', short: 'Raptor R', tag: 'Supercharged 5.2-litre V8, 720 hp and long-travel suspension. Built for the dunes.', price: 0,
+    L: 32, W: 16, hood: 6, roof: 12, cab0: 9, cab1: 21, rakeF: 0.7, rakeR: 0.2, nose: 2, tail: 0, wr: 4, wf: 24, spoiler: 'rack', lift: 2,
+    power: 1.25, top: 1.02, grip: 0.95, steer: 0.92, loose: 1.45, drive: 'awd',
+    paints: [
+      { body: 0xe86a1e, acc: 0x1d1d24, style: 'side' },
+      { body: 0xf0efea, acc: 0x1d1d24, style: 'band' },
+      { body: 0x8a8e94, acc: 0xe86a1e, style: 'side' },
+      { body: 0x5f6f7c, acc: 0xf0efea, style: 'split' },
+      { body: 0x4a5a44, acc: 0x1d1d24, style: 'band' } ] });
 CARS.push(Object.assign({}, CARS[3], { id: 'custom', name: 'Custom build', tag: 'Your own build. Set every stat, the drive and the body yourself.', price: 0, paints: CARS[3].paints.map(p => Object.assign({}, p)) }));
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
@@ -1133,7 +1145,7 @@ function vFlag(bands, vertical, dot) {
   }, 3);
   return v;
 }
-const FLAGS = { fi: [[0xf5f5f5, 0x2456a9, 0xf5f5f5], 0], it: [[0x2f9b4f, 0xf5f5f5, 0xd0362e], 1], ke: [[0x1b1b1b, 0xb82a25, 0x2a7a3a], 0], se: [[0x2c6bb3, 0xf5cf2e, 0x2c6bb3], 0], wa: [[0xf5f5f5, 0x2f9b4f], 0, 0xd0362e], ma: [[0xc4302b], 0, 0x2a7a3a], jp: [[0xf5f5f5], 0, 0xc4302b], il: [[0xf5f5f5], 0, 0x1f4fa8], ut: [[0x1d2f6f], 0, 0xf5f5f5], sk: [[0xff4d6d, 0xffe14d, 0x4de1ff], 0] };
+const FLAGS = { fi: [[0xf5f5f5, 0x2456a9, 0xf5f5f5], 0], it: [[0x2f9b4f, 0xf5f5f5, 0xd0362e], 1], ke: [[0x1b1b1b, 0xb82a25, 0x2a7a3a], 0], se: [[0x2c6bb3, 0xf5cf2e, 0x2c6bb3], 0], wa: [[0xf5f5f5, 0x2f9b4f], 0, 0xd0362e], ma: [[0xc4302b], 0, 0x2a7a3a], jp: [[0xf5f5f5], 0, 0xc4302b], il: [[0xf5f5f5], 0, 0x1f4fa8], ut: [[0x1d2f6f], 0, 0xf5f5f5], sk: [[0xff4d6d, 0xffe14d, 0x4de1ff], 0], dr: [[0xd8a45a, 0xf0d09a, 0xb5532e], 0] };
 for (const k in FLAGS) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
 def('fence', { N: 48, col: [8, 1], knock: false }, () => { const v = new Vox(16, 1, 6); for (const x of [0, 5, 10, 15]) v.box(x, 0, 0, x + 1, 1, 6, 0x7a5a3c); v.box(0, 0, 2, 16, 1, 3, 0x93704a); v.box(0, 0, 4, 16, 1, 5, 0x93704a); return v; });
 def('fence_white', { N: 48, col: [8, 1] }, () => { const v = new Vox(16, 1, 6); for (const x of [0, 5, 10, 15]) v.box(x, 0, 0, x + 1, 1, 6, 0xe8e4d8); v.box(0, 0, 2, 16, 1, 3, 0xf5f1e6); v.box(0, 0, 4, 16, 1, 5, 0xf5f1e6); return v; });
@@ -1344,7 +1356,9 @@ const SURFS = [
   { id: 8, key: 'wood', name: 'Bridge', lat: 0.86, trac: 0.95, drag: 0.04, bump: 0.4, dust: 0 },
   { id: 9, key: 'rough', name: 'Off road', lat: 0.5, trac: 0.6, drag: 0.75, bump: 1, dust: 1 },
   { id: 10, key: 'water', name: 'Water', lat: 0.5, trac: 0.6, drag: 1.4, bump: 0.3, dust: 0 },
+  { id: 11, key: 'softsand', name: 'Soft sand', lat: 0.42, trac: 0.55, drag: 0.5, bump: 0.25, dust: 1 },
 ];
+function softAt(W, x, y) { return vnoise(x / 170, y / 170, W.seed + 77) > 0.68; }
 const SURF = {}; SURFS.forEach(s => SURF[s.key] = s.id);
 const STEP = 4;
 
@@ -1517,9 +1531,12 @@ function noteText(n) {
 // ==== 21_scripts.js ====
 // generated by tools/gen.js, then frozen. Edit by hand freely.
 const STAGE_SCRIPTS = {
-  "sk1": "s120 w58 s200 r82,129 s100 l51,155 s53 s200 j s200 r109,134 s63 l85,137 s56 s200 j s200 r72,185 s119 l86,184 s103 s200 c r85,146 s93 l105,179 s49 s200 l105,177 s103 r58,192 s114 l48,133 s56 s100 j s100 l109,115 s53 r55,143 s64 s200 j s200 c r83,204 s71 l75,188 s87 s200 j s200 r80,130 s113 l72,119 s113 s400 l85,200 s98 r88,166 s78 l70,150 s81",
-  "sk2": "s120 w58 s100 j s100 r94,147 s119 l108,143 s66 s200 j s200 r62,134 s92 l54,172 s43 r48,128 s79 s200 j s200 r85,168 s83 l81,208 s62 s200 j s200 c r97,138 s76 l88,207 s56 s150 j s150 r85,127 s96 l50,115 s43 r108,112 s83 s200 l109,176 s64 r74,164 s115 l106,198 s67 s150 j s150 l78,185 s51 r109,114 s65 l90,115 s88 s300 c r104,162 s76 l59,168 s117 s200 j s200 l105,199 s111 r82,146 s68 l106,148 s86 s200 j s200 l83,197 s67 r53,166 s68 l51,160 s51 s300 r66,116 s72 l107,154 s118",
-  "sk3": "s120 w58 s200 j s200 l63,120 s120 r94,134 s90 s300 l103,131 s66 r48,204 s96 l90,183 s89 s200 j s200 l108,131 s98 r82,208 s63 l65,205 s72 s200 l73,147 s116 r105,170 s58 s200 j s200 c r58,180 s59 l100,135 s87 r94,128 s89 s300 l52,147 s57 r95,159 s111 l65,199 s61 s300 l47,121 s69 r98,185 s91 s300 r99,131 s85 l50,158 s58 r49,167 s78 s300 c r88,189 s82 l98,123 s114 s200 l101,174 s59 r97,148 s88 l93,138 s68 s200 l107,191 s118 r90,147 s93 s200 r76,205 s93 l61,153 s119 s100 j s100 r81,131 s90 l79,112 s88 r109,210 s90",
+  "dr1": "s120 w40 s450 r69,374 s450 j s80 l92,367 s250 j s80 r67,254 s350 j s80 l91,365 s450 r92,226 s450 l79,268 s450 r94,390 s250 l59,256 s450 r66,329 s350 j s80 l63,221 s250 r52,289 s350 l77,391 s450 r87,243 s450 l92,319 s450 r83,250 s350 j s80 l56,411",
+  "dr2": "s120 w40 s450 r80,359 s250 l89,327 s250 j s80 r77,228 s350 l90,222 s450 j s80 r75,275 s250 l87,315 s450 r61,369 s350 l54,374 s250 r78,380 s350 l68,258 s250 j s80 r53,232 s250 l61,341 s250 r84,400 s350 j s80 l67,396 s450 j s80 r87,226 s350 l55,368 s350 j s80 r82,246 s350 l92,328 s250 r85,291 s450 j s80 l62,338 s450 r52,275 s350 j s80 l54,361",
+  "dr3": "s120 w40 s350 l55,400 s450 r94,220 s350 j s80 l93,356 s250 r68,366 s350 j s80 l91,235 s250 j s80 r54,337 s250 j s80 l67,235 s250 r80,382 s250 l50,229 s250 r82,230 s450 l79,394 s450 r67,333 s350 l93,372 s450 j s80 r55,262 s450 l50,282 s350 r74,258 s450 l78,230 s350 r82,295 s350 l89,239 s250 r80,312 s350 l93,375 s350 j s80 r65,371 s450 j s80 l87,329 s350 r50,393 s350 l89,332 s450 r90,332 s250 l54,391 s450 j s80 r71,267",
+  "sk1": "s120 w58 s200 r82,129 s100 l51,155 s53 s200 s200 r109,134 s63 l85,137 s56 s200 s200 r72,185 s119 l86,184 s103 s200 c r85,146 s93 l105,179 s49 s200 l105,177 s103 r58,192 s114 l48,133 s56 s100 s100 l109,115 s53 r55,143 s64 s200 s200 c r83,204 s71 l75,188 s87 s200 s200 r80,130 s113 l72,119 s113 s400 l85,200 s98 r88,166 s78 l70,150 s81",
+  "sk2": "s120 w58 s100 s100 r94,147 s119 l108,143 s66 s200 s200 r62,134 s92 l54,172 s43 r48,128 s79 s200 s200 r85,168 s83 l81,208 s62 s200 s200 c r97,138 s76 l88,207 s56 s150 s150 r85,127 s96 l50,115 s43 r108,112 s83 s200 l109,176 s64 r74,164 s115 l106,198 s67 s150 s150 l78,185 s51 r109,114 s65 l90,115 s88 s300 c r104,162 s76 l59,168 s117 s200 s200 l105,199 s111 r82,146 s68 l106,148 s86 s200 s200 l83,197 s67 r53,166 s68 l51,160 s51 s300 r66,116 s72 l107,154 s118",
+  "sk3": "s120 w58 s200 s200 l63,120 s120 r94,134 s90 s300 l103,131 s66 r48,204 s96 l90,183 s89 s200 s200 l108,131 s98 r82,208 s63 l65,205 s72 s200 l73,147 s116 r105,170 s58 s200 s200 c r58,180 s59 l100,135 s87 r94,128 s89 s300 l52,147 s57 r95,159 s111 l65,199 s61 s300 l47,121 s69 r98,185 s91 s300 r99,131 s85 l50,158 s58 r49,167 s78 s300 c r88,189 s82 l98,123 s114 s200 l101,174 s59 r97,148 s88 l93,138 s68 s200 l107,191 s118 r90,147 s93 s200 r76,205 s93 l61,153 s119 s100 s100 r81,131 s90 l79,112 s88 r109,210 s90",
   "tl1": "s120 w42 s550 l90,18 s90 r90,15 s118 r90,18 s108 s550 x110 r90,16 s72 l90,14 s94 s450 r90,16 s116 l133,20 s115 s550 c r90,14 s106 l90,15 s108 s183 j s367 r90,18 s82 l90,14 s85 r90,14 s71 s150 j s300 x110 r90,17 s95 l90,18 s97 r90,16 s97 s550 c l125,23 s112 l90,18 s76 r90,16 s82 r90,15 s72 s183 j s367 r122,20 s100 l118,21 s120 s150 j s300 l90,17 s82 r90,18 s104",
   "tl2": "s120 w40 s133 j s267 x110 r90,17 s115 l117,19 s75 r128,25 s109 s216 j s434 l120,19 s112 r90,18 s85 s650 l90,17 s116 l90,15 s82 s500 c r90,18 s77 l90,15 s90 r90,15 s101 l90,17 s73 s400 l90,17 s75 r131,22 s98 s216 j s434 r116,19 s113 l123,24 s100 r90,14 s102 s166 j s334 l122,24 s73 r138,24 s80 s650 c l90,16 s91 r90,16 s85 l90,16 s77 r90,16 s107 s500 r90,15 s118 l90,17 s89 s400 x110 l125,24 s112 l90,15 s78 r90,18 s82 s500 x110 r90,16 s88 l138,19 s87",
   "tl3": "s120 w40 s750 l90,18 s99 l90,15 s90 s750 r136,20 s109 l90,18 s70 s250 j s500 x110 l90,18 s113 r90,14 s72 s333 j s667 r90,17 s113 r90,15 s104 s250 j s500 c l90,17 s103 l90,14 s94 s900 r90,17 s94 r90,16 s74 l90,14 s77 s333 j s667 r90,17 s71 l136,19 s104 r134,20 s95 s900 r90,16 s116 l137,19 s91 r90,17 s75 s200 j s400 c x110 l90,15 s117 r133,21 s95 s300 j s600 l90,16 s107 l117,23 s84 r90,18 s105 s1000 r90,15 s80 l132,21 s94 s1000 x110 r90,18 s108 l90,16 s95 l90,14 s87 r125,19 s85 s250 j s500 l90,15 s85 r90,18 s109",
@@ -1744,20 +1761,20 @@ const COUNTRIES = [
     ],
   },
   {
-    id: 'sk', bonus: true, rainbow: true, name: 'Spectrum Skyway', rally: 'Prism Galaxy Rally', surf: 'tarmac', width: 58, blurb: 'A glowing rainbow road through deep space. Boost pads, floaty jumps, fireworks and music. Easy to finish, hard to master.',
+    id: 'sk', bonus: true, rainbow: true, name: 'Rainbow Road', rally: 'Prism Galaxy Rally', surf: 'tarmac', width: 58, blurb: 'A glowing rainbow road floating high above deep space. No guardrails: drive off the edge and you fall into the void. Boost pads, fireworks and music.',
     theme: {
-      ground: [0x07081a, 0x0b0c22, 0x10122c, 0x151836], ground2: [0x0d0a26, 0x130f30, 0x19143a, 0x201a46], floor: [0x05061a, 0x080a20, 0x0b0d26, 0x0e112c],
+      ground: [0x04040e, 0x06060f, 0x08081a, 0x0b0b20], ground2: [0x07051a, 0x0a0720, 0x0d0a26, 0x100c2c], floor: [0x030309, 0x05050e, 0x070712, 0x090916],
       patch: 0.5, tuft: 'snow', tuftC: [0xffffff, 0x9fa8ff], hill: 0, road: {}, rainbow: true,
       water: [0x2a1a6a, 0x3a2a8a, 0x5a4aaa], shore: [0x1a1440, 0x2a2060], lake: 1, lakeScale: 600,
-      forest: { thr: 0.7, dens: 0.12, m: RAINBOW.map((c, i) => ['crystal' + i, 1]) },
-      open: { dens: 0.03, m: RAINBOW.map((c, i) => ['orb' + i, 1]).concat(RAINBOW.map((c, i) => ['crystal' + i, 0.6]), [['planet0', 0.5], ['planet1', 0.5], ['planet2', 0.5]]) },
-      side: { dens: 0.22, m: RAINBOW.map((c, i) => ['orb' + i, 1]) },
+      forest: { thr: 0.7, dens: 0, m: RAINBOW.map((c, i) => ['crystal' + i, 1]) },
+      open: { dens: 0.006, m: [['planet0', 1], ['planet1', 1], ['planet2', 1]] },
+      side: { dens: 0, m: RAINBOW.map((c, i) => ['orb' + i, 1]) },
       village: { houses: [['crystal0', 1]], props: [['orb2', 1]], fence: 'rail' },
       herd: [['goat', 1]], herdEvery: 99999, campEvery: 99999, rail: 'rail', kerbs: false,
     },
     stages: [
       { id: 'sk1', name: 'Prism Drift', tod: 'day', weather: 'clear', blurb: 'Long, wide sweepers. Hold the throttle and enjoy the colors.' },
-      { id: 'sk2', name: 'Aurora Loop', tod: 'day', weather: 'clear', blurb: 'Rolling jumps and big flowing curves.' },
+      { id: 'sk2', name: 'Aurora Loop', tod: 'day', weather: 'clear', blurb: 'Big flowing curves high above the stars.' },
       { id: 'sk3', name: 'Supernova Sweep', tod: 'day', weather: 'clear', blurb: 'The longest ride in the galaxy. Every corner flows into the next.' },
     ],
   },
@@ -1770,10 +1787,30 @@ const COUNTRIES = [
       { id: 'pv3', name: 'Devotional Rush', tod: 'day', weather: 'clear', blurb: 'Ten minutes before devotional. Every student is driving to the Marriott Center at once.' },
     ],
   },
+  {
+    id: 'dr', bonus: true, desert: true, name: 'Little Sahara', rally: 'Desert Run · Utah', surf: 'sand', width: 40, blurb: 'Open dunes in central Utah. No road: follow the compass from A to B and pick your own line. Hit the ramps, dodge the rocks, oasis water and soft sand.',
+    theme: {
+      openMap: true,
+      ground: [0xd4a464, 0xe1b472, 0xecc280, 0xf5d090], ground2: [0xc8955a, 0xd4a266, 0xe0b072, 0xebbe80], floor: [0xb38357, 0xc09063, 0xcc9e6f, 0xd7ac7c],
+      patch: 0.55, tuft: 'ripple', tuftC: [0xfbe0a8, 0xc09458], hill: 1.5,
+      road: { sand: { c: [0xc09866, 0xcea873, 0xdab681, 0xe6c590] } },
+      water: [0x2a8a9a, 0x3aa4b4, 0x5ac0cc], shore: [0x6a9a4a, 0xd9b87a], lake: 0.78, lakeScale: 460, lakeProps: [['palm0', 2], ['palm1', 2], ['palm2', 1]],
+      forest: { thr: 0.6, dens: 0.3, m: [['sandrock1', 3], ['sandrock2', 2], ['mesa', 1.5], ['sandrock0', 2]] },
+      open: { dens: 0.03, m: [['dunegrass', 4], ['sandrock1', 1], ['agave', 1], ['palm1', 0.3]] },
+      side: { dens: 0.02, m: [['dunegrass', 1]] },
+      village: { houses: [['tent', 1]], props: [['jeep', 1]], fence: 'wall_sand' },
+      herd: [['camel', 1]], herdEvery: 99999, campEvery: 700, camp: [['tent', 2], ['jeep', 1]], rail: 'rail_stone', cliff: [0x8a6238, 0xa87a48, 0xc89a62, 0xf0d09a],
+    },
+    stages: [
+      { id: 'dr1', name: 'Sand Mountain', tod: 'day', weather: 'clear', blurb: 'Short run past the big dune. Find the ramps and fly.' },
+      { id: 'dr2', name: 'Oasis Crossing', tod: 'sunset', weather: 'clear', blurb: 'Oasis water in the way. Go around or splash through slowly.' },
+      { id: 'dr3', name: 'Dune Sea', tod: 'day', weather: 'clear', blurb: 'The long crossing. Rock fields, soft sand and a lot of air.' },
+    ],
+  },
 ];
 const STAGES = [], STAGE_BY_ID = {};
 COUNTRIES.forEach((c, ci) => c.stages.forEach((s, si) => { s.country = c; s.ci = ci; s.si = si; s.no = STAGES.length; s.script = STAGE_SCRIPTS[s.id]; STAGES.push(s); STAGE_BY_ID[s.id] = s; }));
-const FIRST_BONUS = COUNTRIES.findIndex(c => c.bonus), MAIN_N = FIRST_BONUS < 0 ? COUNTRIES.length : FIRST_BONUS;
+const FIRST_DESERT = COUNTRIES.findIndex(c => c.desert), FIRST_BONUS = COUNTRIES.findIndex(c => c.bonus), MAIN_N = FIRST_BONUS < 0 ? COUNTRIES.length : FIRST_BONUS;
 // rivals: pace factor against par, lower is quicker
 const RIVALS = [
   { name: 'A. Virtanen', flag: 'fi', pace: 1.06 }, { name: 'L. Moretti', flag: 'it', pace: 1.11 }, { name: 'K. Odhiambo', flag: 'ke', pace: 1.17 },
@@ -1789,7 +1826,7 @@ const TOD = {
 
 // ==== 23_pars.js ====
 // bot reference times, from tools/pars.js
-const PARS = {"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03,"tl1":61.1,"tl2":82,"tl3":110.2,"pv1":48.86,"pv2":68.17,"pv3":80.6,"sk1":39.5,"sk2":53.3,"sk3":60.9};
+const PARS = {"fi1":44.3,"fi2":60.3,"fi3":76.31,"it1":47.56,"it2":57.88,"it3":64.37,"ke1":53.65,"ke2":68.18,"ke3":84.19,"se1":61.82,"se2":76.2,"se3":89.59,"wa1":57.59,"wa2":67.7,"wa3":86.54,"ma1":54.71,"ma2":72.73,"ma3":86.94,"jp1":47.43,"jp2":65.07,"jp3":79.03,"tl1":61.1,"tl2":82,"tl3":110.2,"pv1":48.86,"pv2":68.17,"pv3":80.6,"sk1":39.4,"sk2":53.2,"sk3":60.8,"dr1":61.5,"dr2":77.4,"dr3":100};
 
 // ==== 30_world.js ====
 // ---------- world: ground texture, water, scenery ----------
@@ -1804,7 +1841,8 @@ function buildWorld(stage) {
   const c = stage.country; let th = c.theme;
   if (c.seasons) { const ks = Object.keys(c.seasons), k = ks[Math.floor(Math.random() * ks.length)]; th = c.seasons[k]; stage.season = k; stage.weather = th.weathers[Math.floor(Math.random() * th.weathers.length)]; }
   const tr = buildTrack(stage.script, c.surf, c.width);
-  if (c.rainbow) { tr.pad = new Uint8Array(tr.n); let run0 = 0; for (let i = tr.startI + 40; i < tr.finishI - 30; i++) { if (Math.abs(tr.k[i]) < 1e-4 && !tr.marks.some(m => Math.abs(m.i - i) < 12)) run0++; else run0 = Math.min(run0, 0); if (run0 === 28) { for (let j = i - 4; j < i + 6; j++) tr.pad[j] = 1; run0 = -70; } } }
+  if (c.desert) { const rnd = mulberry32(strSeed(stage.id) ^ 0x5eed), ramps = []; for (let i = tr.startI + 60; i < tr.finishI - 40; i += 18) { if (rnd() < 0.55) { const off = (rnd() < 0.5 ? -1 : 1) * (50 + rnd() * 380), nx = -Math.sin(tr.a[i]), ny = Math.cos(tr.a[i]), a = tr.a[i] + (rnd() - 0.5) * 0.7; ramps.push({ x: tr.x[i] + nx * off, y: tr.y[i] + ny * off, a, ca: Math.cos(a), sa: Math.sin(a) }); } } tr.ramps = ramps; }
+  if (c.rainbow) { tr.pad = new Uint8Array(tr.n); let a = -1; for (let i = tr.startI + 20; i < tr.finishI - 10; i++) { const st = Math.abs(tr.k[i]) < 1e-4 && !tr.marks.some(m => m.t === 'split' && Math.abs(m.i - i) < 6); if (st && a < 0) a = i; if ((!st || i === tr.finishI - 11) && a >= 0) { if (i - a >= 95) for (let j = a + 20; j < a + 30; j++) tr.pad[j] = 1; a = -1; } } }
   const tod = TOD[stage.tod] || TOD.day;
   const W = {
     stage, country: c, theme: th, track: tr, seed: strSeed(stage.id) & 0xffff, night: !!tod.lights, tod,
@@ -1866,7 +1904,7 @@ function surfaceAt(W, x, y, hintFi, out) {
   let surf;
   if (out.on) surf = tr.surf[q.i];
   else if (out.edge < 7) surf = (W.theme.kerbs && Math.abs(tr.k[q.i]) > 1 / 90) ? SURF.tarmac : -1; // shoulder
-  else surf = SURF.rough;
+  else surf = W.theme.openMap ? (softAt(W, x, y) ? SURF.softsand : SURF.sand) : SURF.rough;
   if (W.rivers.length) {
     const rd = riverAt(W, x, y);
     if (rd > 0) {
@@ -1892,6 +1930,7 @@ function renderChunk(W, cx, cy) {
   const cv = makeCanvas(S, S), ctx = cv.getContext('2d');
   const img = ctx.createImageData(S, S), data = img.data;
   const th = W.theme, tr = W.track, seed = W.seed;
+  const rampsC = tr.ramps ? tr.ramps.filter(r => r.x > x0 - 30 && r.x < x0 + S + 30 && r.y > y0 - 30 && r.y < y0 + S + 30) : null;
   const G = 8, gn = Math.ceil(S / G) + 2;
   const hs = new Float32Array(gn * gn), pt = new Float32Array(gn * gn), lk = new Float32Array(gn * gn), fr = new Float32Array(gn * gn), ni = new Int32Array(gn * gn);
   let anyTrack = false;
@@ -1940,6 +1979,10 @@ function renderChunk(W, cx, cy) {
       else if (ptv + dth * 0.04 > th.patch) { ramp = th.ground2; zone = 2; }
       let idx = 1.5 + hsv * th.hill + dth * 1.15 + ((hp & 255) / 255 - 0.5) * 0.7;
       let col = ramp[idx < 0 ? 0 : idx > 3 ? 3 : idx | 0];
+      if (th.openMap) {
+        if (softAt(W, wx, wy)) col = ((wx * 3 + wy * 5) & 15) < 5 ? shadeCol(col, 0.8) : shadeCol(col, 0.9);
+        if (rampsC) for (const r of rampsC) { const dx = wx - r.x, dy = wy - r.y; if (dx * dx + dy * dy > 900) continue; const u = dx * r.ca + dy * r.sa, v = -dx * r.sa + dy * r.ca; if (Math.abs(u) < 16 && Math.abs(v) < 11) { col = mixCol(0xa8562a, 0xf6c27a, (u + 16) / 32); if (Math.abs(v) > 8.5) col = (Math.floor((u + 16) / 4) & 1) ? 0xffffff : 0xe2452b; else if (u > 13) col = 0xfff2d0; } }
+      }
       if (zone === 2 && th.field && ad > half + 26) {
         if (th.field === 'vine') {
           const hc = hash2(wx >> 8, wy >> 8, seed + 5), an = (hc & 3) * 0.6 + 0.2;
@@ -2003,7 +2046,7 @@ function renderChunk(W, cx, cy) {
         }
       }
       // --- road ---
-      if (ti >= 0 && ad < half + 9) {
+      if (ti >= 0 && ad < half + 9 && !th.openMap) {
         const sid = tr.surf[ti], key = SURFS[sid].key, u = q.d, s = q.fi * STEP;
         const loose = sid === 1 || sid === 2 || sid === 3 || sid === 4 || sid === 6;
         const e = loose ? (vnoise(wx / 9, wy / 9, seed + 11) - 0.5) * 6 : 0;
@@ -2016,10 +2059,9 @@ function renderChunk(W, cx, cy) {
             col = (pl % 5 === 0) ? wc[0] : wc[1 + (hash2(Math.floor(pl / 5), 0, seed) % 3)];
             if (ad > half - 3) col = wc[0]; else if (hv < 14) col = shadeCol(col, 0.88);
           } else if (th.rainbow) {
-            const band = Math.floor((u + half) / (2 * half) * 7), sh = Math.floor(s / 90);
-            col = RAINBOW[((band + sh) % 7 + 7) % 7];
-            if (hv < 5) col = shadeCol(col, 1.35); else if (hv > 236) col = shadeCol(col, 0.9);
-            if (ad > half - 2.6) col = 0xffffff;
+            col = RAINBOW[((Math.floor(s / 46)) % 7 + 7) % 7];
+            if (hv < 5) col = shadeCol(col, 1.3); else if (au > half * 0.82) col = shadeCol(col, 1.15);
+            if (ad > half - 2.4) col = 0xffffff;
             else if (tr.pad && tr.pad[ti]) { const ph = ((s + au * 0.7) % 26 + 26) % 26; col = ph < 10 ? 0xffffff : ph < 14 ? 0x4de1ff : 0x2a1a6a; }
             else if (Math.abs(u) < 1 && (s % 30) < 15) col = 0xffffff;
           } else if (key === 'tarmac') {
@@ -2581,7 +2623,7 @@ function stepRun(run, inp, fx) {
       run.splitT.push(run.t + run.penalty); run.split++;
       if (fx) fx.split(run, run.split - 1);
     }
-    if (car.fi >= tr.finishI) {
+    if (car.fi >= tr.finishI && (!run.W.theme.openMap || Math.hypot(car.x - tr.x[tr.finishI], car.y - tr.y[tr.finishI]) < 90)) {
       const f = car.fi - pfi > 1e-6 ? (tr.finishI - pfi) / (car.fi - pfi) : 1;
       run.finishT = run.t - dt * (1 - clamp(f, 0, 1)) + run.penalty;
       run.state = 'done'; run.doneT = 0;
@@ -2589,12 +2631,12 @@ function stepRun(run, inp, fx) {
     }
     // wrong way
     const head = angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]);
-    if (Math.abs(head) > 2.0 && car.vf > 30) run.wrongT += dt; else run.wrongT = 0;
+    if (Math.abs(head) > 2.0 && car.vf > 30 && !run.W.theme.openMap) run.wrongT += dt; else run.wrongT = 0;
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // rescue
   if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
-  else if (car.edge > 330) { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
+  else if (car.edge > (run.W.theme.openMap ? 1800 : 330)) { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
 }
 
 // ---------- robot driver ----------
@@ -3044,6 +3086,7 @@ function dustCol(world, surf) {
   switch (surf) {
     case SURF.gravel: return cssCol(th.road.gravel ? th.road.gravel.c[3] : 0xc2b497);
     case SURF.dirt: return cssCol(th.road.dirt ? th.road.dirt.c[3] : 0xd58854);
+    case SURF.softsand:
     case SURF.sand: return cssCol(th.road.sand ? th.road.sand.c[3] : 0xe6c590);
     case SURF.snow: return '#f4f8fc';
     case SURF.mud: return '#6a543c';
@@ -3174,7 +3217,7 @@ const Audio2 = (() => {
     const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
     o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
     engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
-    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM, t, 0.05);
+    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM * clamp((car.speed + car.thr * 60) / 30, 0, 1), t, 0.05);
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
       skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;
@@ -3312,7 +3355,7 @@ const RALLY_PAY = [3000, 2200, 1600, 1100, 800, 400, 200, 100];
 const UNLOCK_POS = 5;
 function defaultSave() {
   return {
-    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
+    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, dmgOn: 1, sticky: 0, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
     set: { vol: 0.8, music: 1, voice: 0, notes: 1, cam: 'fixed', camV: 2, auto: 1, vib: 1, gfx: 1, mph: 1, ghost: 1, steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
@@ -3515,7 +3558,7 @@ const UI = (() => {
   // ----- screens -----
   let garageSnap = '';
   const carSnap = () => Save.d.car + ':' + (Save.d.paint[Save.d.car] || 0) + ':' + (Save.d.sticky ? 1 : 0) + ':' + JSON.stringify((Save.d.custom || {})[Save.d.car] || '');
-  const SHAPE = ['L', 'W', 'hood', 'roof', 'cab0', 'cab1', 'rakeF', 'rakeR', 'nose', 'tail', 'wr', 'wf', 'spoiler', 'scoop', 'wide', 'lift', 'buggy'], BODIES = ['pikku', 'volpe', 'tundra', 'kestrel', 'sabre', 'hopper', 'quattro', 'escort', 'stratos'];
+  const SHAPE = ['L', 'W', 'hood', 'roof', 'cab0', 'cab1', 'rakeF', 'rakeR', 'nose', 'tail', 'wr', 'wf', 'spoiler', 'scoop', 'wide', 'lift', 'buggy'], BODIES = ['pikku', 'volpe', 'tundra', 'kestrel', 'sabre', 'hopper', 'quattro', 'escort', 'stratos', 'raptor'];
   function ccData() { if (!Save.d.cc) Save.d.cc = { body: 'kestrel', power: 1.05, top: 1.0, grip: 1.08, steer: 1.05, loose: 1.06, drive: 'awd' }; return Save.d.cc; }
   function applyCustomCar() {
     const cc = ccData(), c = CAR_BY_ID.custom, base = CAR_BY_ID[cc.body] || CAR_BY_ID.kestrel;
@@ -3581,7 +3624,7 @@ const UI = (() => {
     title() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
-        '<p>Seven countries, two bonus rallies, ten cars. Every tree, house and car is a stack of flat pixel slices.</p><p style="font-size:13px;opacity:.75;margin-top:6px">Based on <a href="https://claude.ai/artifact/LBxDPoTQBmTgztAWUWUQBp" style="color:inherit">Dustline Rally</a> by @bye</p></div>' +
+        '<p>Seven countries, three bonus rallies, a desert run and eleven cars. Every tree, house and car is a stack of flat pixel slices.</p><p style="font-size:13px;opacity:.75;margin-top:6px">Based on <a href="https://claude.ai/artifact/LBxDPoTQBmTgztAWUWUQBp" style="color:inherit">Dustline Rally</a> by @bye</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
@@ -3591,6 +3634,7 @@ const UI = (() => {
       let h = '<section class="screen">' + bar('Championship', 'title') + '<div class="scroll"><div class="wrap"><div class="rgrid">';
       COUNTRIES.forEach((c, ci) => {
         if (ci === FIRST_BONUS) h += '</div><div class="bonus-h">Bonus Rallies</div><div class="rgrid">';
+        if (ci === FIRST_DESERT) h += '</div><div class="bonus-h">Desert Run</div><div class="rgrid">';
         const open = unlocked(ci), pos = rallyPos(c), b = Save.d.best;
         h += '<button class="plate rally' + (open ? '' : ' locked') + '" data-a="' + (open ? 'rally' : 'locked') + '" data-v="' + ci + '"><div class="band">' + flagBand(c.id) + '</div><div class="in"><div class="no">' + (ci + 1) + '</div><div class="nm"><b>' + c.name + '</b><span>' + c.rally + ' · ' + SURFS[SURF[c.surf]].name + '</span></div>' +
           '<div class="rt">' + (open ? '<div class="dots">' + c.stages.map(s => '<i class="m' + (b[s.id] ? (b[s.id].medal || 0) : '') + '"></i>').join('') + '</div><div class="pos">' + (pos ? 'P' + pos : c.stages.filter(s => b[s.id]).length + '/3') + '</div>' : '<div class="pos">Top ' + UNLOCK_POS + ' in ' + COUNTRIES[ci - 1].name + '</div>') + '</div></div></button>';
@@ -3629,7 +3673,7 @@ const UI = (() => {
     stages() {
       const b = Save.d.best;
       let h = '<section class="screen">' + bar('All stages', 'rallies') + '<div class="scroll"><div class="wrap"><div class="rgrid">';
-      COUNTRIES.forEach((c, ci) => { if (ci === FIRST_BONUS) h += '</div><div class="bonus-h">Bonus Rallies</div><div class="rgrid">'; h += '<div class="panel side"><h3>' + c.name + ' · ' + c.rally + '</h3><div class="stlist">' + c.stages.map((s, si) => '<button class="btn sm" data-a="drive" data-v="' + s.id + '"><span>SS' + (si + 1) + ' ' + s.name + '</span><small>' + (b[s.id] ? fmtTime(b[s.id].t) : 'Not driven') + '</small></button>').join('') + '</div></div>'; });
+      COUNTRIES.forEach((c, ci) => { if (ci === FIRST_BONUS) h += '</div><div class="bonus-h">Bonus Rallies</div><div class="rgrid">'; if (ci === FIRST_DESERT) h += '</div><div class="bonus-h">Desert Run</div><div class="rgrid">'; h += '<div class="panel side"><h3>' + c.name + ' · ' + c.rally + '</h3><div class="stlist">' + c.stages.map((s, si) => '<button class="btn sm" data-a="drive" data-v="' + s.id + '"><span>SS' + (si + 1) + ' ' + s.name + '</span><small>' + (b[s.id] ? fmtTime(b[s.id].t) : 'Not driven') + '</small></button>').join('') + '</div></div>'; });
       return h + '</div></div></div></section>';
     },
     settings(from) {
@@ -3773,7 +3817,6 @@ const UI = (() => {
       mapBase = makeCanvas(84, 84); mapBase.info = drawMini(mapBase, st, 8, 2);
       applySettings();
       G.run.car.sticky = !!Save.d.sticky;
-      if (st.season && !same) toast(SEASON_MSG[st.season]);
       G.W.bakedAll = true;
     };
     loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g }).then(done);
@@ -3815,6 +3858,7 @@ const UI = (() => {
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
     { const gEl = $('h-gold'); if (run.state === 'run' && !G.attract) { const p = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI), 0, 1), gold = medalTimes(G.W.stage)[2]; if (p > 0.03) { const d = run.t + run.penalty - ((gold - 1.5) * p + 1.5 * Math.min(1, p / 0.05)); gEl.textContent = 'Gold ' + fmtDelta(d); gEl.className = d <= 0 ? 'good' : 'bad'; gEl.hidden = false; } else gEl.hidden = true; } else gEl.hidden = true; }
     { const bar = $('h-dbar'), on = !!Save.d.dmgOn && !G.attract; $('h-dmg').hidden = true; bar.hidden = !on; $('hud').classList.toggle('dmg', on); if (on) { const v = Math.round(run.dmg || 0), fill = bar.firstElementChild; fill.style.width = v + '%'; fill.style.backgroundColor = v >= 75 ? '#ff5a5a' : v >= 40 ? '#ff8a3c' : v >= 20 ? '#ffd23f' : '#46d98a'; bar.lastElementChild.textContent = run.wrecked ? 'Wrecked' : 'Damage ' + v + '%'; bar.classList.toggle('wreck', !!run.wrecked); if (v > (bar._v || 0)) { bar.classList.remove('hit'); void bar.offsetWidth; bar.classList.add('hit'); } bar._v = v; } }
+    { const cp = $('h-comp'); if (G.W.theme.openMap && !G.attract) { const tx = tr.x[tr.finishI], ty = tr.y[tr.finishI], ang = Math.atan2(scrY(tx, ty) - scrY(car.x, car.y), scrX(tx, ty) - scrX(car.x, car.y)) * 180 / Math.PI + 90, dist = Math.hypot(tx - car.x, ty - car.y) / 7.5; cp.hidden = run.state === 'done'; cp.firstElementChild.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)'; cp.lastElementChild.textContent = 'B · ' + (set().mph ? Math.round(dist * 1.0936) + ' yd' : Math.round(dist) + ' m'); } else cp.hidden = true; }
     const kmh = car.speed / 7.5 * 3.6;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
@@ -3827,7 +3871,7 @@ const UI = (() => {
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }
     // pace notes
-    if (set().notes && run.state !== 'done') {
+    if (set().notes && run.state !== 'done' && !G.W.theme.openMap) {
       const notes = tr.notes;
       while (noteIdx < notes.length && (notes[noteIdx].i1 != null ? Math.min(notes[noteIdx].i + 6, notes[noteIdx].i1) : notes[noteIdx].i) < car.fi) noteIdx++;
       const look = (car.speed * 2.3 + 90) / STEP;
@@ -4067,7 +4111,7 @@ function stepGame(dt) {
     const al = G.acc / DT, jump = Math.hypot(car0.x - car0._px, car0.y - car0._py) > 20;
     if (!jump) { car0._rx = car0.x; car0._ry = car0.y; car0._ra = car0.a; car0._lerp = true; car0.x = lerp(car0._px, car0.x, al); car0.y = lerp(car0._py, car0.y, al); car0.a = car0._pa + angDiff(car0.a, car0._pa) * al; car0._lx = car0.x; car0._ly = car0.y; }
   }
-  if (!G.attract && G.run) { if (G.W.country.pyro) stepPyro(G.run); if (G.W.country.traffic) stepTraffic(G.run, dt); if (G.W.country.rainbow) stepRainbow(G.run, dt); stepDamage(G.run, dt); }
+  if (!G.attract && G.run) { if (G.W.country.pyro) stepPyro(G.run); if (G.W.country.traffic) stepTraffic(G.run, dt); if (G.W.country.rainbow) stepRainbow(G.run, dt); if (G.W.country.desert) stepDesert(G.run, dt); stepDamage(G.run, dt); }
   carEffects(G, dt);
   stepParticles(dt); stepDebris(dt);
   updateCam(run, dt, false);
@@ -4095,14 +4139,13 @@ function boom(x, y, power, silent) {
   for (let k = 0; k < 20; k++) { const a = R() * TAU, s = 80 + R() * 160; spawnP(1, x, y, 6, Math.cos(a) * s, Math.sin(a) * s, 120 + R() * 160, 0.9, R() < 0.4 ? 2 : 1, 0, R() < 0.5 ? '#ffe08a' : '#ff8a2c'); }
   if (!G.attract) { cam.shake = Math.min(1.4, cam.shake + 0.5 * P0); if (!silent) Audio2.boom(Math.min(1, P0)); if (hasUI) { UI.flash(); UI.haptic(60); } }
 }
-const WRECK_QUIPS = ['KABOOM. Your insurance has been notified.', 'The car has left the chat.', 'That is one way to finish a stage.', 'Somewhere, a mechanic is crying.', 'Spectacular. Also very expensive.'];
+const WRECK_QUIPS = [];
 function addDamage(run, n) {
   if (!Save.d.dmgOn || G.attract || !run || run !== G.run || run.wrecked || run.state !== 'run') return;
-  run.dmg = Math.min(100, (run.dmg || 0) + n);
+  run.dmg = Math.min(100, (run.dmg || 0) + n / 2.25);
   if (run.dmg >= 100) {
     run.wrecked = true; run.wreckT = 0; const c = run.car;
     boom(c.x, c.y, 2); c.vz = 260; c.w += (Math.random() - 0.5) * 12;
-    if (hasUI) UI.toast(WRECK_QUIPS[Math.floor(Math.random() * WRECK_QUIPS.length)]);
   }
 }
 function stepDamage(run, dt) {
@@ -4114,7 +4157,7 @@ function stepDamage(run, dt) {
     if (run.wreckT > 2.8 && !run.wreckDone && hasUI) { run.wreckDone = true; UI.restart(); }
   } else if (Save.d.dmgOn && d > 50 && R() < dt * d / 8) spawnP(0, c.x, c.y, 8, (R() - 0.5) * 12, (R() - 0.5) * 12, 25, 1.2, 3, 5, d > 80 ? '#2e2e33' : '#7a7a80');
 }
-const PYRO_QUIPS = ['That one was planned. Probably.', 'The pyro crew waves at you', 'Nobody ordered that explosion', 'Your co-driver has gone very quiet', 'Health and safety has left the chat', 'Bonus explosion, free of charge', 'Was that a falafel stand?', 'Insurance: denied', 'The fire department is just watching'];
+const PYRO_QUIPS = [];
 function stepPyro(run) {
   const tr = run.W.track, car = run.car;
   if (!run.pyros) { run.pyros = []; let last = tr.startI + 40, side = 1; for (let i = tr.startI + 60; i < tr.finishI - 20; i += 2) { if (Math.abs(tr.k[i]) < 0.002 && i - last > 45) { side = -side; run.pyros.push({ i, side, off: tr.w[i] + 14 + Math.random() * 26, big: Math.random() < 0.25 }); last = i; } } }
@@ -4124,7 +4167,6 @@ function stepPyro(run) {
     p.done = true; const a = tr.a[p.i], nx = -Math.sin(a), ny = Math.cos(a), x = tr.x[p.i] + nx * p.off * p.side, y = tr.y[p.i] + ny * p.off * p.side;
     boom(x, y, p.big ? 1.6 : 1);
     const d = Math.hypot(car.x - x, car.y - y); if (d < 60) { const f = (60 - d) * 1.5; car.vx += (car.x - x) / (d || 1) * f; car.vy += (car.y - y) / (d || 1) * f; car.w += (Math.random() - 0.5) * 4; addDamage(run, p.big ? 6 : 3); }
-    if (Math.random() < 0.35 && hasUI) UI.toast(PYRO_QUIPS[Math.floor(Math.random() * PYRO_QUIPS.length)]);
   }
 }
 const TRAFFIC_WHO = ['A minivan from Orem', 'A freshman late for class', 'Someone hunting for parking by the Wilk', 'A mom with seven kids in the back', 'A guy who got his license yesterday in Lehi', 'Someone racing to the Cougareat before it closes', 'A grandpa doing 25 in a 55', 'A roommate who borrowed your car', 'Someone late for devotional', 'A Sunday driver. It is Tuesday.', 'A pickup with a canoe on top', 'An elders quorum moving truck', 'Someone with a Cafe Rio bag on the dash', 'A student carrying Creamery milk', 'A car full of Cosmo fans', 'Someone who parked in the faculty lot', 'A minivan with a 26.2 sticker']; 
@@ -4157,21 +4199,28 @@ function stepTraffic(run, dt) {
       car.vx = car.vx * 0.45 + v.vx * 0.9 + ux * 140; car.vy = car.vy * 0.45 + v.vy * 0.9 + uy * 140; car.w += (Math.random() - 0.5) * 9;
       v.spd *= 0.4; if (v.mode !== 'lane') { v.vx *= 0.4; v.vy *= 0.4; }
       FX.crash(car, 100, (car.x + v.x) / 2, (car.y + v.y) / 2, -1);
-      if (hasUI) UI.toast(v.who + ' says sorry');
     }
     if (v.life <= 0) T.list.splice(j, 1);
   }
 }
+function stepDesert(run, dt) {
+  const c = run.car, tr = run.W.track;
+  if (!tr.ramps || c.air || c.speed < 45 || run.state !== 'run') return;
+  for (const r of tr.ramps) { const dx = c.x - r.x, dy = c.y - r.y; if (dx * dx + dy * dy > 400) continue; const u = dx * r.ca + dy * r.sa, v = -dx * r.sa + dy * r.ca; if (u > 4 && u < 16 && Math.abs(v) < 11 && (c.vx * r.ca + c.vy * r.sa) > 40) { c.air = true; c.z = 0.1; c.vz = Math.min(240, c.speed * 0.6); Audio2.whoosh(); break; } }
+}
 const PAD_CHORDS = [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]], PENTA = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
 function stepRainbow(run, dt) {
   const c = run.car, R = Math.random, ca = Math.cos(c.a), sa = Math.sin(c.a), n = c.speed > 30 ? 3 : 1, S = run.sky || (run.sky = { fw: 1, star: 0.5, mus: 0, ci: 0, note: 0 });
+  // no guardrails: off the edge, you fall into space and come back a moment later
+  if (run.fallT != null) { run.fallT += dt; c.z = -run.fallT * run.fallT * 420; c.vx *= 0.985; c.vy *= 0.985; if (run.fallT > 1.0) { run.fallT = null; c.z = 0; resetCar(run, 2); if (hasUI) UI.toast('Fell off +2s'); } return; }
+  if (run.state === 'run' && !c.air && c.edge > 5) { run.fallT = 0; Audio2.whoosh(); }
   for (let k = 0; k < n; k++) { const off = (k - 1) * 5, x = c.x - ca * 12 - sa * off, y = c.y - sa * 12 + ca * off; spawnP(0, x, y, 2, -c.vx * 0.05, -c.vy * 0.05, 3, 0.9, 2.5, 3, cssCol(RAINBOW[(Math.floor(G.time * 12) + k * 2) % 7])); }
   if (R() < dt * 14) { const a = R() * TAU, r = 60 + R() * 260; spawnP(1, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, 20 + R() * 40, 0, 0, -10, 0.8, R() < 0.3 ? 2 : 1, 0, R() < 0.5 ? '#ffffff' : '#bfc6ff'); }
   // boost pads
   run.boostT = (run.boostT || 0) - dt;
   const tr = run.W.track, ii = Math.round(c.fi);
   if (run.state === 'run' && tr.pad && tr.pad[ii] && run.boostT <= 0) {
-    const sp = Math.max(c.speed + 110, c.speed * 1.35); c.vx = ca * sp; c.vy = sa * sp; run.boostT = 0.8;
+    const sp = Math.max(c.speed + 80, c.speed * 1.25); c.vx = ca * sp; c.vy = sa * sp; run.boostT = 0.8;
     Audio2.whoosh(); Audio2.arp(); cam.shake = Math.min(1, cam.shake + 0.18); if (hasUI) UI.haptic(30);
     for (let k = 0; k < 24; k++) { const a = c.a + Math.PI + (R() - 0.5) * 1.2, s = 80 + R() * 120; spawnP(1, c.x, c.y, 4, Math.cos(a) * s, Math.sin(a) * s, 60 + R() * 60, 0.6, 2, 0, cssCol(RAINBOW[k % 7])); }
   }
