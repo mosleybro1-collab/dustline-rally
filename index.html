@@ -3060,6 +3060,7 @@ function renderFrame(G, dt) {
   // --- sprites back to front ---
   const tAnim = G.time * 3;
   const excite = car.speed > 40;
+  let carDrawn = false, hidCar = false;
   for (let q = 0; q < n; q++) {
     const i = _ord[q], o = _item[i];
     if (o >= 0) {
@@ -3069,7 +3070,9 @@ function renderFrame(G, dt) {
         if (dxw * dxw + dyw * dyw < 240 * 240 && ((tAnim + world.oph[o] * 0.05) & 1)) m = models[om[o] + 1];
       }
       drawBaked(ctx, m, _dx[i], _dy[i], world.orot[o] + cam.phi);
+      if (carDrawn && !hidCar) { const bk = m.bake; if (Math.abs(_dx[i] - csx) < bk.ax + 14 && _dy[i] - bk.ay < csy) hidCar = true; }
     } else if (o === -1) {
+      carDrawn = true;
       if (car.sink > 0.2) continue;
       const jig = car.bump > 0.2 && (V.frame & 2) ? 1 : 0;
       drawStackLive(ctx, car.model, csx, csy - car.z - jig, car.a + cam.phi, { roll: car.roll, pitch: car.pitch + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
@@ -3088,7 +3091,7 @@ function renderFrame(G, dt) {
   }
   drawParticles(ctx);
   // the car shows faintly through whatever stands in front of it
-  if (car.sink < 0.2) { ctx.globalAlpha = 0.3; drawStackLive(ctx, car.model, csx, csy - car.z, car.a + cam.phi, { roll: car.roll, pitch: car.pitch, outline: false }); ctx.globalAlpha = 1; }
+  if (car.sink < 0.2 && hidCar) { ctx.globalAlpha = 0.3; drawStackLive(ctx, car.model, csx, csy - car.z, car.a + cam.phi, { roll: car.roll, pitch: car.pitch, outline: false }); ctx.globalAlpha = 1; }
   // --- light ---
   const tod = world.tod;
   if (tod.amb) {
@@ -3257,41 +3260,45 @@ const Audio2 = (() => {
   A.arp = () => { if (ready) [784, 988, 1175, 1568].forEach((f, i) => tone(f, ac.currentTime + i * 0.05, 0.2, 'triangle', 0.08)); };
   A.whoosh = () => { if (ready) burst(ac.currentTime, 0.35, 0.1, 'bandpass', 500, 1.5, 1600); };
   let crowdNear = 0;
+  let audT = 1;
+  // only send a sound change when it is big enough to hear; Safari slows down when thousands of tiny changes pile up
+  const st = (p, v, t, tc) => { const l = p._v; if (l !== undefined && Math.abs(v - l) <= Math.max(Math.abs(l) * 0.015, 0.0004)) return; p._v = v; p.setTargetAtTime(v, t, tc); }, sv = (p, v) => { if (p._v !== v) { p._v = v; p.value = v; } };
   A.update = (run, dt, G) => {
     if (!ready) return;
+    if ((audT += dt) < 0.033) return; dt = audT; audT = 0; // 30 updates a second is plenty for the ear, and keeps Safari's sound thread light
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
     const gainM = (quiet || run.state !== 'run') ? 0 : 1;
     const sp = car.spec, rpm = car.rpm;
     const base = (sp.id === 'sabre' ? 62 : sp.id === 'tundra' ? 46 : sp.id === 'hopper' ? 70 : sp.id === 'pikku' ? 66 : 56);
     const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
-    o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
-    engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
-    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM * clamp((car.speed - 4) / 30, 0, 1), t, 0.05);
+    st(o1.frequency, f, t, 0.03); st(o2.frequency, f * 0.5, t, 0.03); st(o3.frequency, f * 1.505, t, 0.03);
+    st(engFilt.frequency, 260 + rpm * 1500 + car.thr * 900, t, 0.05);
+    st(engGain.gain, (0.045 + car.thr * 0.075 + rpm * 0.03) * gainM * clamp((car.speed - 4) / 30, 0, 1), t, 0.05);
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
-      skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;
-      skidGain.gain.setTargetAtTime(slide * 0.22 * gainM, t, 0.05);
-      rollFilt.frequency.setTargetAtTime(car.surf === SURF.snow ? 300 : 520 + car.speed * 2, t, 0.1);
-      rollGain.gain.setTargetAtTime((car.air ? 0 : clamp(car.speed / 260, 0, 1) * (car.surf === SURF.rough ? 0.3 : 0.17)) * gainM, t, 0.08);
+      st(skidFilt.frequency, 500, t, 0.05); sv(skidFilt.Q, 0.7);
+      st(skidGain.gain, slide * 0.22 * gainM, t, 0.05);
+      st(rollFilt.frequency, car.surf === SURF.snow ? 300 : 520 + car.speed * 2, t, 0.1);
+      st(rollGain.gain, (car.air ? 0 : clamp(car.speed / 260, 0, 1) * (car.surf === SURF.rough ? 0.3 : 0.17)) * gainM, t, 0.08);
     } else {
-      skidFilt.frequency.setTargetAtTime(car.surf === SURF.ice ? 2200 : 950 + car.slip * 3, t, 0.05); skidFilt.Q.value = car.surf === SURF.ice ? 1 : 7;
-      skidGain.gain.setTargetAtTime(slide * (car.surf === SURF.ice ? 0.08 : 0.2) * gainM, t, 0.04);
-      rollFilt.frequency.setTargetAtTime(car.surf === SURF.cobble || car.surf === SURF.wood ? 260 : 380, t, 0.1);
-      rollGain.gain.setTargetAtTime((car.air ? 0 : clamp(car.speed / 280, 0, 1) * (car.surf === SURF.cobble || car.surf === SURF.wood ? 0.3 : 0.07)) * gainM, t, 0.08);
+      st(skidFilt.frequency, car.surf === SURF.ice ? 2200 : 950 + car.slip * 3, t, 0.05); sv(skidFilt.Q, car.surf === SURF.ice ? 1 : 7);
+      st(skidGain.gain, slide * (car.surf === SURF.ice ? 0.08 : 0.2) * gainM, t, 0.04);
+      st(rollFilt.frequency, car.surf === SURF.cobble || car.surf === SURF.wood ? 260 : 380, t, 0.1);
+      st(rollGain.gain, (car.air ? 0 : clamp(car.speed / 280, 0, 1) * (car.surf === SURF.cobble || car.surf === SURF.wood ? 0.3 : 0.07)) * gainM, t, 0.08);
     }
     const w = run.W.stage.weather;
-    ambFilt.frequency.value = w === 'rain' ? 2600 : 500; ambFilt.type = w === 'rain' ? 'highpass' : 'lowpass';
-    ambGain.gain.setTargetAtTime((w === 'rain' ? 0.05 : w === 'sand' ? 0.12 : w === 'snow' || w === 'fog' ? 0.04 : 0) * gainM * clamp(car.speed / 60, 0, 1), t, 0.3);
+    sv(ambFilt.frequency, w === 'rain' ? 2600 : 500); const at = w === 'rain' ? 'highpass' : 'lowpass'; if (ambFilt.type !== at) ambFilt.type = at;
+    st(ambGain.gain, (w === 'rain' ? 0.05 : w === 'sand' ? 0.12 : w === 'snow' || w === 'fog' ? 0.04 : 0) * gainM * clamp(car.speed / 60, 0, 1), t, 0.3);
     // crowd: loud near the start, finish and fan zones
     const tr = run.W.track; let near = 0;
     const fi = car.fi, dz = (i) => clamp(1 - Math.abs(fi - i) / 60, 0, 1);
     near = Math.max(dz(tr.startI - 6), dz(tr.finishI + 10));
     for (const z of tr.zones) if (z.t === 'crowd') near = Math.max(near, dz((z.i0 + z.i1) / 2));
     crowdNear += (near - crowdNear) * Math.min(1, dt * 3);
-    crowdGain.gain.setTargetAtTime(crowdNear * 0.11 * gainM, t, 0.1);
+    st(crowdGain.gain, crowdNear * 0.11 * gainM, t, 0.1);
   };
   A.tap = () => { init(); if (!ac) return null; const d = ac.createMediaStreamDestination(); master.connect(d); return d.stream; }; // the trailer tool records the game's own sound
-  A.silence = () => { if (!ready) return; const t = ac.currentTime; for (const g of [engGain, skidGain, rollGain, ambGain, crowdGain]) g.gain.setTargetAtTime(0, t, 0.05); };
+  A.silence = () => { if (!ready) return; const t = ac.currentTime; for (const g of [engGain, skidGain, rollGain, ambGain, crowdGain]) { g.gain.setTargetAtTime(0, t, 0.05); g.gain._v = 0; } };
   // a small looping groove for the menus
   const SCALE = [0, 3, 5, 7, 10, 12, 15, 17];
   const BASS = [0, 0, 7, 0, 5, 5, 3, 3], ARP = [0, 2, 4, 2, 5, 4, 2, 4, 1, 2, 4, 6, 5, 4, 2, 1];
@@ -3557,7 +3564,9 @@ function bankRun(run) {
 // ==== 70_ui.js ====
 // ---------- menus, HUD, input ----------
 const UI = (() => {
-  const $ = (id) => document.getElementById(id);
+  const _el = {}; const $ = (id) => { let e = _el[id]; if (!e || !e.isConnected) { e = document.getElementById(id); if (e) _el[id] = e; } return e; };
+  // only touch the page when a value really changes: every write makes the phone redo its layout
+  const txt = (e, v) => { if (e.textContent !== v) e.textContent = v; }, hid = (e, b) => { b = !!b; if (e.hidden !== b) e.hidden = b; }, sty = (e, k, v) => { const c = '_s' + k; if (e[c] !== v) { e[c] = v; e.style[k] = v; } };
   const U = {};
   let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', ang = 0;
   let noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false;
@@ -3904,18 +3913,18 @@ const UI = (() => {
     pollPad();
     if (!G.run || $('hud').hidden) return;
     const run = G.run, car = run.car, tr = G.W.track;
-    $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
-    { const gEl = $('h-gold'); if (run.state === 'run' && !G.attract) { const p = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI), 0, 1), gold = medalTimes(G.W.stage)[2]; if (p > 0.03) { const d = run.t + run.penalty - ((gold - 1.5) * p + 1.5 * Math.min(1, p / 0.05)); gEl.textContent = 'Gold ' + fmtDelta(d); gEl.className = d <= 0 ? 'good' : 'bad'; gEl.hidden = false; } else gEl.hidden = true; } else gEl.hidden = true; }
-    { const bar = $('h-dbar'), on = !!Save.d.dmgOn && !G.attract; $('h-dmg').hidden = true; bar.hidden = !on; $('hud').classList.toggle('dmg', on); if (on) { const v = Math.round(run.dmg || 0), fill = bar.firstElementChild; fill.style.width = v + '%'; fill.style.backgroundColor = v >= 75 ? '#ff5a5a' : v >= 40 ? '#ff8a3c' : v >= 20 ? '#ffd23f' : '#46d98a'; bar.lastElementChild.textContent = run.wrecked ? 'Wrecked' : 'Damage ' + v + '%'; bar.classList.toggle('wreck', !!run.wrecked); if (v > (bar._v || 0)) { bar.classList.remove('hit'); void bar.offsetWidth; bar.classList.add('hit'); } bar._v = v; } }
-    { const cp = $('h-comp'); if (G.W.theme.openMap && !G.attract) { const tx = tr.x[tr.finishI], ty = tr.y[tr.finishI], ang = Math.atan2(scrY(tx, ty) - scrY(car.x, car.y), scrX(tx, ty) - scrX(car.x, car.y)) * 180 / Math.PI + 90, dist = Math.hypot(tx - car.x, ty - car.y) / 7.5; cp.hidden = run.state === 'done'; cp.firstElementChild.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)'; cp.lastElementChild.textContent = 'B · ' + (set().mph ? Math.round(dist * 1.0936) + ' yd' : Math.round(dist) + ' m'); } else cp.hidden = true; }
+    txt($('h-time'), fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty));
+    { const gEl = $('h-gold'); if (run.state === 'run' && !G.attract) { const p = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI), 0, 1), gold = medalTimes(G.W.stage)[2]; if (p > 0.03) { const d = run.t + run.penalty - ((gold - 1.5) * p + 1.5 * Math.min(1, p / 0.05)); txt(gEl, 'Gold ' + fmtDelta(d)); const gc = d <= 0 ? 'good' : 'bad'; if (gEl._c !== gc) { gEl._c = gc; gEl.className = gc; } hid(gEl, false); } else hid(gEl, true); } else hid(gEl, true); }
+    { const bar = $('h-dbar'), on = !!Save.d.dmgOn && !G.attract; hid($('h-dmg'), true); hid(bar, !on); const hd = $('hud'); if (hd._d !== on) { hd._d = on; hd.classList.toggle('dmg', on); } if (on) { const v = Math.round(run.dmg || 0), fill = bar.firstElementChild; sty(fill, 'width', v + '%'); sty(fill, 'backgroundColor', v >= 75 ? '#ff5a5a' : v >= 40 ? '#ff8a3c' : v >= 20 ? '#ffd23f' : '#46d98a'); txt(bar.lastElementChild, run.wrecked ? 'Wrecked' : 'Damage ' + v + '%'); if (bar._w !== !!run.wrecked) { bar._w = !!run.wrecked; bar.classList.toggle('wreck', bar._w); } if (v > (bar._v || 0)) { bar.classList.remove('hit'); void bar.offsetWidth; bar.classList.add('hit'); } bar._v = v; } }
+    { const cp = $('h-comp'); if (G.W.theme.openMap && !G.attract) { const tx = tr.x[tr.finishI], ty = tr.y[tr.finishI], ang = Math.atan2(scrY(tx, ty) - scrY(car.x, car.y), scrX(tx, ty) - scrX(car.x, car.y)) * 180 / Math.PI + 90, dist = Math.hypot(tx - car.x, ty - car.y) / 7.5; hid(cp, run.state === 'done'); sty(cp.firstElementChild, 'transform', 'rotate(' + Math.round(ang) + 'deg)'); txt(cp.lastElementChild, 'B · ' + (set().mph ? Math.round(dist * 1.0936) + ' yd' : Math.round(dist) + ' m')); } else hid(cp, true); }
     const kmh = car.speed / 7.5 * 3.6;
-    $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
-    $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
-    $('h-prog').firstElementChild.style.width = clamp((car.fi - tr.startI) / (tr.finishI - tr.startI) * 100, 0, 100) + '%';
+    txt($('h-speed'), String(Math.round(set().mph ? kmh * 0.621 : kmh)));
+    txt($('h-gear'), String(car.vf < -2 ? 'R' : car.gear));
+    sty($('h-prog').firstElementChild, 'width', clamp((car.fi - tr.startI) / (tr.finishI - tr.startI) * 100, 0, 100).toFixed(1) + '%');
     if (countT > 0) { countT -= dt; if (countT <= 0) $('h-count').hidden = true; }
     if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').hidden = true; }
     const wrong = run.wrongT > 1.2; if (wrong && $('h-wrong').hidden) Audio2.call(['wrong']);
-    $('h-wrong').hidden = !wrong;
+    hid($('h-wrong'), !wrong);
     // surface call-outs
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }
@@ -4062,7 +4071,7 @@ const UI = (() => {
 
 // ==== 90_main.js ====
 // ---------- game loop ----------
-const G = { state: 'boot', W: null, run: null, ghost: null, ghostRec: null, time: 0, attract: false, acc: 0, last: 0, chunkBudget: 2, loadToken: 0, input: { steer: 0, thr: 0, brk: 0, hb: false }, fps: 60 };
+const G = { state: 'boot', W: null, run: null, ghost: null, ghostRec: null, time: 0, attract: false, acc: 0, last: 0, chunkBudget: 1, loadToken: 0, input: { steer: 0, thr: 0, brk: 0, hb: false }, fps: 60 };
 const hasUI = typeof UI !== 'undefined';
 
 const FX = {
@@ -4299,7 +4308,7 @@ function frame(now) {
   else if (G.state === 'replay') stepReplay(dt);
   else if (G.state === 'paused') { /* frozen frame */ }
   // a slow phone drops the shadow pass by itself
-  if (G.state === 'race' && V.quality > 0) { G.slowT = G.fps < 38 ? (G.slowT || 0) + dt : 0; if (G.slowT > 4) { V.quality = 0; G.slowT = 0; } }
+  if (G.state === 'race' && V.quality > 0) { G.slowT = G.fps < 50 ? (G.slowT || 0) + dt : 0; if (G.slowT > 2) { V.quality = 0; G.slowT = 0; } }
   renderFrame(G, dt);
   if (hasUI) UI.hud(G, dt);
 }
