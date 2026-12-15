@@ -4200,7 +4200,7 @@ function boom(x, y, power, silent) {
 const WRECK_QUIPS = [];
 function addDamage(run, n) {
   if (!Save.d.dmgOn || G.attract || !run || run !== G.run || run.wrecked || run.state !== 'run') return;
-  run.dmg = Math.min(100, (run.dmg || 0) + n / 2.25);
+  run.dmg = Math.min(100, (run.dmg || 0) + n / 4.5);
   if (run.dmg >= 100) {
     run.wrecked = true; run.wreckT = 0; const c = run.car;
     boom(c.x, c.y, 2); c.vz = 260; c.w += (Math.random() - 0.5) * 12;
