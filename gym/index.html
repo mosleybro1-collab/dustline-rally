@@ -361,7 +361,7 @@ $('f').onsubmit=e=>{e.preventDefault();if(!ready)return;
  const items=structuredClone(days[day]||[]);let it=items.find(i=>i.n===n);
  if(!it)items.push(it={n,g:by[n]?by[n].g:c?'Cardio':'Other',sets:[],...(!by[n]&&$('omu').value?{mu:$('omu').value}:{})});const got=c?s.m||s.d:s.r||s.w||s.s;if(got)it.sets.push(s);const was0=days[day]||[];
  save(day,items);(['w','r','ns','m','d'].forEach(i=>$(i).value=''),document.querySelectorAll('#fpl button').forEach(b=>b.setAttribute('aria-pressed',false)));say('Saved '+label(n)+(got?': '+setTxt(s):'')+'.',()=>{say('');save(day,was0)});if($('ex').value==='+')$('oname').value=''};
-let FAV=['Rowing machine','Treadmill','Squat','Leg press','Leg curl','Leg extension','Lat pulldown','Pullup','Seated cable row','Dumbbell curl','Triceps extension','Pushup','Dumbbell press','Chest fly machine','Abs'],editing=false;
+let FAV=['Rowing machine','Treadmill','Bench press','Squat','Leg press','Leg curl','Leg extension','Lat pulldown','Pullup','Seated cable row','Dumbbell curl','Triceps extension','Pushup','Dumbbell press','Chest fly machine','Abs'],editing=false;
 const btn=(n,on)=>`<button data-a="${esc(n)}" aria-pressed="${on}" ${ready?'':'disabled'}>${icon(n)}<b>${esc(label(n))}</b><small>${esc(musTxt(prior(n)))}</small>${(l=>l?`<small>${l}</small>`:'')(lastOf(n))}</button>`,lastOf=n=>{const k=keys().find(k=>days[k].some(i=>i.n===n));return k?ago(k):''},prior=n=>Object.values(days).flat().find(i=>i.n===n)||{n};
 function taps(){const did=new Set((days[provo().day]||[]).map(i=>i.n)),on=n=>editing?FAV.includes(n):did.has(n);
  $('fav').innerHTML=FAV.map(n=>btn(n,did.has(n))).join('');
@@ -375,7 +375,7 @@ const groupOf=n=>by[n]?by[n].g:(Object.values(days).flat().find(i=>i.n===n)||{})
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)return;const n=b.dataset.a;
  if(!editing||b.closest('#fav'))return toggle(n);
  const old=FAV;FAV=old.includes(n)?old.filter(x=>x!==n):[...old,n];taps();const f=FAV;
- q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:2})).catch(()=>{FAV=old;taps();say('That did not save. Try again.')})});
+ q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:3})).catch(()=>{FAV=old;taps();say('That did not save. Try again.')})});
 $('edit').onclick=()=>{editing=!editing;$('edit').textContent=editing?'Done':'Choose my main buttons';$('edit').setAttribute('aria-pressed',editing);taps()};
 // plates on bench and squat: one pair of each colour, on a 45 lb bar
 const PLATES=[25,35,45],BARBELL=['Bench press','Squat'],platesOf=i=>Array.isArray(i.p)?i.p.filter(x=>PLATES.includes(x)):[];
@@ -499,7 +499,7 @@ $('brest').onclick=()=>{if(!ready)return;let v;try{v=JSON.parse($('bbox').value.
    const sets=(Array.isArray(i.sets)?i.sets:[]).map(x=>Object.fromEntries(['w','r','s','m','d','mi'].filter(k=>num(x&&x[k])).map(k=>[k,x[k]]))).filter(x=>Object.keys(x).length);
    const old=cur.find(o=>o.n===i.n);if(!old)cur.push({n:i.n,g:G.includes(i.g)?i.g:'Other',sets,...([1,2,3].includes(i.e)?{e:i.e}:{}),...(platesOf(i).length?{p:platesOf(i)}:{}),...(Object.hasOwn(MN,i.mu||'')?{mu:i.mu}:{})});else if(!old.sets.length)old.sets=sets}
   if(cur.length){save(d,cur);c++}}
- if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:2})).catch(()=>{});draw()}
+ if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:3})).catch(()=>{});draw()}
  $('bbox').value='';say('Restored '+c+' day'+(c===1?'':'s')+'.');setTimeout(()=>say(''),5000)};
 drawHours();draw();
 let was=provo().day;const tick=()=>{drawHours();if(provo().day!==was){was=provo().day;draw()}};
@@ -512,7 +512,7 @@ setInterval(tick,30000);document.addEventListener('visibilitychange',()=>documen
   db.doc('hours/current').onSnapshot(s=>{const v=s.exists&&s.data();if(v&&Array.isArray(v.special)&&v.checked>=H.checked){const o=H;H={...H,...v,special:v.special.map(a=>Array.isArray(a)?a:[a.from,a.to,...(a.open!=null?[a.open,a.close]:[])]),regular:v.regular?v.regular.map(a=>a&&!Array.isArray(a)?[a.open,a.close]:a):H.regular};try{drawHours()}catch(e){H=o;drawHours()}}},()=>{});
   db.collection(base).onSnapshot(s=>{if(pending)return;
    if(!ready&&s.metadata&&s.metadata.fromCache)return;
-   days={};s.docs.forEach(x=>{const v=x.data();if(v&&v.plan&&Array.isArray(v.plan.l)&&Array.isArray(v.plan.skip)&&v.plan.l.every(n=>MU[n]&&by[n]))PLAN=structuredClone(v.plan);if(v&&Array.isArray(v.fav))FAV=[...new Set([...v.fav,...(v.ver>=2?[]:['Pushup','Dumbbell press','Chest fly machine'])])];if(v&&v.date&&Array.isArray(v.items))days[v.date]=structuredClone(v.items)});
+   days={};s.docs.forEach(x=>{const v=x.data();if(v&&v.plan&&Array.isArray(v.plan.l)&&Array.isArray(v.plan.skip)&&v.plan.l.every(n=>MU[n]&&by[n]))PLAN=structuredClone(v.plan);if(v&&Array.isArray(v.fav))FAV=[...new Set([...v.fav,...(v.ver>=3?[]:['Bench press']),...(v.ver>=2?[]:['Pushup','Dumbbell press','Chest fly machine'])])];if(v&&v.date&&Array.isArray(v.items))days[v.date]=structuredClone(v.items)});
    if(!ready){clearTimeout(slow);ready=true;$('add').disabled=$('radd').disabled=false;say('')}draw()},
    ()=>{clearTimeout(slow);say('Could not load your workouts. Close and reopen the app to try again.')});
  }catch(e){clearTimeout(slow);say('Saving is not available here. Open this page in Claude while signed in to log workouts.')}
