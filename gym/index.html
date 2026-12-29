@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#090c1d;--card:#141931;--hi:#1f2648;--ink:#fff;--soft:#a9b1cf;--line:#2a3157;--blue:#6f8dff}
@@ -59,6 +59,7 @@ svg.m{width:48px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.pl:first-child{margin-top:16px}.pl small{display:block;color:var(--soft);font-size:14px}.pl button{font-size:15px;min-height:44px;padding:6px 12px}.pl .bt{display:flex;gap:6px}.pl .sw{background:none;border:0;color:var(--soft);padding:6px}.pl.ok b{color:var(--soft)}
 .sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size:15px;color:var(--soft)}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #msg{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 32px));background:#fff;color:#10163a;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 10px 30px #0009;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}#msg:empty{display:none}#msg button{background:none;border:0;color:#2f49d1;min-height:44px}
 </style>
 <main>
@@ -79,7 +80,7 @@ form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size
 <label>Exercise<select id="ex"></select></label>
 <div class="two" id="own" hidden><label>Name<input id="oname" maxlength="40"></label><label>Type<select id="okind"><option value="s">Weights</option><option value="c">Cardio</option></select></label><label>Main muscle<select id="omu"></select></label></div>
 <p id="last" class="soft"></p>
-<div class="two" id="sf"><label>Weight (lb)<input id="w" inputmode="decimal"></label><label>Reps (optional)<input id="r" inputmode="numeric"></label></div>
+<div class="two three" id="sf"><label>Weight (lb)<input id="w" inputmode="decimal"></label><label>Sets<input id="ns" inputmode="numeric"></label><label>Reps<input id="r" inputmode="numeric"></label></div>
 <div class="two" id="cf"><label>Minutes (optional)<input id="m" inputmode="decimal"></label><label>Meters (optional)<input id="d" inputmode="numeric"></label></div>
 <label>Day (blank means today)<input id="day" type="date"></label>
 <button class="go" id="add" disabled>Save</button></form></details></div>
@@ -332,7 +333,7 @@ const ago=k=>{const n=Math.round((D(provo().day)-D(k))/864e5);return n<1?'Today'
 let days={},db=null,base='',ready=false,pending=0,q=Promise.resolve(),skip=0;
 const keys=()=>Object.keys(days).filter(k=>days[k].length).sort().reverse();
 const RUN='Outdoor run',pace=s=>{const t=Math.round(s.m/s.mi*60);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' per mile'};
-const setTxt=s=>s.mi?s.mi+' mi'+(s.m?', '+s.m+' min, '+pace(s):''):s.r===0?s.w+' lb':s.r!=null?(s.w?s.w+' lb × ':'')+s.r+(s.w?'':' reps'):[s.m?s.m+' min':'',s.d?s.d.toLocaleString()+' m':''].filter(Boolean).join(', ');
+const setTxt=s=>s.mi?s.mi+' mi'+(s.m?', '+s.m+' min, '+pace(s):''):s.r||s.w||s.s?[[s.s&&s.s+(s.s===1?' set':' sets'),s.r&&s.r+(s.s?'':' reps')].filter(Boolean).join(' of '),s.w&&(s.r||s.s?'at ':'')+s.w+' lb'].filter(Boolean).join(' '):[s.m?s.m+' min':'',s.d?s.d.toLocaleString()+' m':''].filter(Boolean).join(', ');
 let sayT;const say=(t,undo)=>{clearTimeout(sayT);$('msg').classList.remove('ask');$('msg').textContent=t;if(undo)sayT=setTimeout(()=>$('msg').textContent='',6000);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=undo;$('msg').append(b)}};
 function save(day,items,ok){
  const old=days[day]||[];days[day]=items;pending++;draw();
@@ -344,16 +345,17 @@ const nm=()=>$('ex').value==='+'?$('oname').value.trim():$('ex').value;
 function fields(){const c=kind()==='c';$('own').hidden=$('ex').value!=='+';$('sf').hidden=c;$('cf').hidden=!c;
  const n=nm(),k=keys().find(k=>k<provo().day&&days[k].some(i=>i.n===n&&i.sets.length));
  $('last').textContent=k?'Last time, '+fmt(k,{month:'short',day:'numeric'})+': '+days[k].find(i=>i.n===n).sets.map(setTxt).join(', '):by[n]?by[n].how+' Try '+by[n].go+'.':''}
-$('ex').addEventListener('change',()=>['w','r','m','d'].forEach(i=>$(i).value=''));$('ex').onchange=$('okind').onchange=$('oname').oninput=fields;$('day').onchange=()=>draw();
+$('ex').addEventListener('change',()=>['w','r','ns','m','d'].forEach(i=>$(i).value=''));$('ex').onchange=$('okind').onchange=$('oname').oninput=fields;$('day').onchange=()=>draw();
 $('f').onsubmit=e=>{e.preventDefault();if(!ready)return;
  const n=nm(),c=kind()==='c',num=i=>{const v=$(i).value.trim().replace(/,/g,'');return v===''?0:+v},day=$('day').value||provo().day;
  if(!n)return say('Give the exercise a name first.');
  if(day>provo().day)return say('Pick today or a past day.');
- const s=c?{m:num('m'),d:num('d')}:{w:num('w'),r:num('r')};
+ const s=c?{m:num('m'),d:num('d')}:{w:num('w'),r:num('r'),...(num('ns')?{s:num('ns')}:{})};
  if(Object.values(s).some(v=>!(v>=0&&v<1e6)))return say('Use plain numbers for the amounts.');
+ if(!c&&(s.s%1||s.r%1||s.s>99))return say('Use whole numbers for sets and reps.');
  const items=structuredClone(days[day]||[]);let it=items.find(i=>i.n===n);
- if(!it)items.push(it={n,g:by[n]?by[n].g:c?'Cardio':'Other',sets:[],...(!by[n]&&$('omu').value?{mu:$('omu').value}:{})});if(c?s.m||s.d:s.r||s.w)it.sets.push(s);
- say('');save(day,items);if(c)$('m').value=$('d').value='';if($('ex').value==='+')$('oname').value=''};
+ if(!it)items.push(it={n,g:by[n]?by[n].g:c?'Cardio':'Other',sets:[],...(!by[n]&&$('omu').value?{mu:$('omu').value}:{})});const got=c?s.m||s.d:s.r||s.w||s.s;if(got)it.sets.push(s);const was0=days[day]||[];
+ save(day,items);['w','r','ns','m','d'].forEach(i=>$(i).value='');say('Saved '+label(n)+(got?': '+setTxt(s):'')+'.',()=>{say('');save(day,was0)});if($('ex').value==='+')$('oname').value=''};
 let FAV=['Rowing machine','Treadmill','Squat','Leg press','Leg curl','Leg extension','Lat pulldown','Pullup','Seated cable row','Dumbbell curl','Triceps extension','Pushup','Dumbbell press','Chest fly machine','Abs'],editing=false;
 const btn=(n,on)=>`<button data-a="${esc(n)}" aria-pressed="${on}" ${ready?'':'disabled'}>${icon(n)}<b>${esc(label(n))}</b><small>${esc(musTxt(prior(n)))}</small>${(l=>l?`<small>${l}</small>`:'')(lastOf(n))}</button>`,lastOf=n=>{const k=keys().find(k=>days[k].some(i=>i.n===n));return k?ago(k):''},prior=n=>Object.values(days).flat().find(i=>i.n===n)||{n};
 function taps(){const did=new Set((days[provo().day]||[]).map(i=>i.n)),on=n=>editing?FAV.includes(n):did.has(n);
@@ -477,7 +479,7 @@ $('brest').onclick=()=>{if(!ready)return;let v;try{v=JSON.parse($('bbox').value.
  for(const[d,l]of Object.entries(v.days)){if(!/^\d{4}-\d\d-\d\d$/.test(d)||isNaN(D(d))||!Array.isArray(l))continue;
   const cur=structuredClone(days[d]||[]);
   for(const i of l){if(!i||typeof i.n!=='string'||!i.n||i.n.length>60)continue;
-   const sets=(Array.isArray(i.sets)?i.sets:[]).map(x=>Object.fromEntries(['w','r','m','d','mi'].filter(k=>num(x&&x[k])).map(k=>[k,x[k]]))).filter(x=>Object.keys(x).length);
+   const sets=(Array.isArray(i.sets)?i.sets:[]).map(x=>Object.fromEntries(['w','r','s','m','d','mi'].filter(k=>num(x&&x[k])).map(k=>[k,x[k]]))).filter(x=>Object.keys(x).length);
    const old=cur.find(o=>o.n===i.n);if(!old)cur.push({n:i.n,g:G.includes(i.g)?i.g:'Other',sets,...([1,2,3].includes(i.e)?{e:i.e}:{}),...(Object.hasOwn(MN,i.mu||'')?{mu:i.mu}:{})});else if(!old.sets.length)old.sets=sets}
   if(cur.length){save(d,cur);c++}}
  if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:2})).catch(()=>{});draw()}
