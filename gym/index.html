@@ -57,6 +57,8 @@ svg.m{width:48px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .plates i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#10163a 0 17%,var(--c) 19% 58%,#0003 60% 66%,var(--c) 68%)}[data-pl="25"]{--c:#35c05f}[data-pl="35"]{--c:#ffd42e}[data-pl="45"]{--c:#74cbff}
 .plates [aria-pressed=true]{background:var(--c)!important;border-color:var(--c);color:#10163a}.plates [aria-pressed=true] i{background:radial-gradient(circle,#fff 0 20%,#10163a 23%)}
 #msg.ask .plw{width:100%;margin:0}#msg.ask .plates button{background:#e7ebfa;color:#10163a}#msg.ask .plt{color:#4b5478}
+.inp{display:flex;gap:8px;align-items:end;margin-top:12px}.inp label{flex:1;font-size:14px;gap:4px}.inp input{width:100%;text-align:center;font-size:18px;font-weight:600;min-height:50px;padding:6px}.inp input::placeholder{color:#6d779f;font-weight:400}.inp input.bad{border-color:#ff6b70}.inp .x{width:36px!important;min-height:50px!important}
+.addr{background:none!important;border:0!important;color:var(--soft);padding:6px 0!important;font-weight:500}.ask1{background:var(--hi);border-radius:12px;padding:12px;margin-top:10px;font-size:15px;display:grid;gap:8px}.ask1 div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ask1 button{background:var(--card)}
 .eff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.eff button{font-weight:500;background:none;color:var(--soft)}.eff [aria-pressed=true]{color:#10163a;font-weight:600;background:#ffd84a;border-color:#ffd84a}.eff [data-e="2"][aria-pressed=true]{background:#ff9d3c;border-color:#ff9d3c}.eff [data-e="3"][aria-pressed=true]{background:#ff6b70;border-color:#ff6b70}
 #msg.ask{flex-wrap:wrap}#msg.ask .eff{width:100%;margin:0 0 4px}#msg.ask .eff button{background:#e7ebfa;color:#10163a}
 #mins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}#mins button{padding:8px 4px}#mins [aria-pressed=true]{background:#fff;color:#10163a}
@@ -80,12 +82,12 @@ form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size
 <label>Day (blank means today)<input id="rday" type="date"></label><button class="go" id="radd" disabled>Add run</button></form></div>
 <div class="card" id="now"></div>
 <div class="card"><details><summary>More activities</summary><button id="edit" aria-pressed="false">Choose my main buttons</button><div id="all"></div></details></div>
-<div class="card"><details id="num"><summary>Add numbers or a past day</summary><form id="f">
+<div class="card"><details id="num"><summary>Add a past day or your own exercise</summary><form id="f">
 <label>Exercise<select id="ex"></select></label>
 <div class="two" id="own" hidden><label>Name<input id="oname" maxlength="40"></label><label>Type<select id="okind"><option value="s">Weights</option><option value="c">Cardio</option></select></label><label>Main muscle<select id="omu"></select></label></div>
 <p id="last" class="soft"></p>
 <div class="plates" id="fpl" role="group" aria-label="Plates on each side" hidden><button type="button" data-pl="25" aria-pressed="false"><i></i>25s</button><button type="button" data-pl="35" aria-pressed="false"><i></i>35s</button><button type="button" data-pl="45" aria-pressed="false"><i></i>45s</button></div>
-<div class="two three" id="sf"><label>Weight (lb)<input id="w" inputmode="decimal"></label><label>Sets<input id="ns" inputmode="numeric"></label><label>Reps<input id="r" inputmode="numeric"></label></div>
+<div class="two three" id="sf"><label><span id="wl">Weight (lb)</span><input id="w" inputmode="decimal"></label><label>Sets<input id="ns" inputmode="numeric"></label><label>Reps<input id="r" inputmode="numeric"></label></div>
 <div class="two" id="cf"><label>Minutes (optional)<input id="m" inputmode="decimal"></label><label>Meters (optional)<input id="d" inputmode="numeric"></label></div>
 <label>Day (blank means today)<input id="day" type="date"></label>
 <button class="go" id="add" disabled>Save</button></form></details></div>
@@ -338,7 +340,7 @@ const ago=k=>{const n=Math.round((D(provo().day)-D(k))/864e5);return n<1?'Today'
 let days={},db=null,base='',ready=false,pending=0,q=Promise.resolve(),skip=0;
 const keys=()=>Object.keys(days).filter(k=>days[k].length).sort().reverse();
 const RUN='Outdoor run',pace=s=>{const t=Math.round(s.m/s.mi*60);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' per mile'};
-const setTxt=s=>s.mi?s.mi+' mi'+(s.m?', '+s.m+' min, '+pace(s):''):s.r||s.w||s.s?[[s.s&&s.s+(s.s===1?' set':' sets'),s.r&&s.r+(s.s?'':' reps')].filter(Boolean).join(' of '),s.w&&(s.r||s.s?'at ':'')+s.w+' lb'].filter(Boolean).join(' '):[s.m?s.m+' min':'',s.d?s.d.toLocaleString()+' m':''].filter(Boolean).join(', ');
+const setTxt=s=>s.mi?s.mi+' mi'+(s.m?', '+s.m+' min, '+pace(s):''):s.r||s.w||s.s?[[s.s&&s.s+(s.s===1?' set':' sets'),s.r&&s.r+(s.s?'':' reps')].filter(Boolean).join(' of '),s.w&&(s.r||s.s?'at ':'')+s.w+' lb'+(s.ea?' each hand':'')].filter(Boolean).join(' '):[s.m?s.m+' min':'',s.d?s.d.toLocaleString()+' m':''].filter(Boolean).join(', ');
 let sayT;const say=(t,undo)=>{clearTimeout(sayT);$('msg').classList.remove('ask');$('msg').textContent=t;if(undo)sayT=setTimeout(()=>$('msg').textContent='',6000);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=undo;$('msg').append(b)}};
 function save(day,items,ok){
  const old=days[day]||[];days[day]=items;pending++;draw();
@@ -347,15 +349,15 @@ function save(day,items,ok){
 }
 const kind=()=>$('ex').value==='+'?$('okind').value:by[$('ex').value].k;
 const nm=()=>$('ex').value==='+'?$('oname').value.trim():$('ex').value;
-function fields(){const c=kind()==='c';$('own').hidden=$('ex').value!=='+';$('sf').hidden=c;$('fpl').hidden=!BARBELL.includes($('ex').value);$('cf').hidden=!c;
- const n=nm(),k=keys().find(k=>k<provo().day&&days[k].some(i=>i.n===n&&(i.sets.length||plateLb(i))));
+function fields(){const c=kind()==='c';$('own').hidden=$('ex').value!=='+';$('sf').hidden=c;$('wl').textContent=DUMB.includes($('ex').value)?'Lb each hand':'Weight (lb)';$('fpl').hidden=!BARBELL.includes($('ex').value);$('cf').hidden=!c;
+ const n=nm(),k=keys().find(k=>k<provo().day&&days[k].some(i=>i.n===n&&(i.sets.some(x=>setTxt(x))||plateLb(i))));
  $('last').textContent=k?'Last time, '+fmt(k,{month:'short',day:'numeric'})+': '+(i=>[plateLb(i)?plText(i):'',...i.sets.map(setTxt)].filter(Boolean).join(', '))(days[k].find(i=>i.n===n)):by[n]?by[n].how+' Try '+by[n].go+'.':''}
 $('ex').addEventListener('change',()=>(['w','r','ns','m','d'].forEach(i=>$(i).value=''),document.querySelectorAll('#fpl button').forEach(b=>b.setAttribute('aria-pressed',false))));$('ex').onchange=$('okind').onchange=$('oname').oninput=fields;$('day').onchange=()=>draw();$('w').addEventListener('input',()=>document.querySelectorAll('#fpl button').forEach(b=>b.setAttribute('aria-pressed',false)));
 $('f').onsubmit=e=>{e.preventDefault();if(!ready)return;
  const n=nm(),c=kind()==='c',num=i=>{const v=$(i).value.trim().replace(/,/g,'');return v===''?0:+v},day=$('day').value||provo().day;
  if(!n)return say('Give the exercise a name first.');
  if(day>provo().day)return say('Pick today or a past day.');
- const s=c?{m:num('m'),d:num('d')}:{w:num('w'),r:num('r'),...(num('ns')?{s:num('ns')}:{})};
+ const s=c?{m:num('m'),d:num('d')}:{w:num('w'),r:num('r'),...(num('ns')?{s:num('ns')}:{}),...(DUMB.includes(n)&&num('w')?{ea:1}:{})};
  if(Object.values(s).some(v=>!(v>=0&&v<1e6)))return say('Use plain numbers for the amounts.');
  if(!c&&(s.s%1||s.r%1||s.s>99))return say('Use whole numbers for sets and reps.');
  const items=structuredClone(days[day]||[]);let it=items.find(i=>i.n===n);
@@ -386,13 +388,43 @@ const plBtns=(i,day)=>BARBELL.includes(i.n)?`<div class="plw"><small class="plt"
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-pl]');if(!b)return;const w=+b.dataset.pl,{en,ed}=b.dataset;
  if(!en){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const sum=[...document.querySelectorAll('#fpl [aria-pressed=true]')].reduce((a,x)=>a+ +x.dataset.pl,0);$('w').value=sum?45+2*sum:'';return}
  if(!ready)return;const items=structuredClone(days[ed]||[]),it=items.find(i=>i.n===en);if(!it)return;
- const cur=platesOf(it),nw=cur.includes(w)?cur.filter(x=>x!==w):[...cur,w].sort((a,c)=>a-c);if(nw.length)it.p=nw;else delete it.p;
+ const cur=platesOf(it),nw=cur.includes(w)?cur.filter(x=>x!==w):[...cur,w].sort((a,c)=>a-c);if(nw.length){it.p=nw;if(it.sets.length===1)delete it.sets[0].w}else delete it.p;
  const box=b.closest('#msg');save(ed,items);
  if(box){b.setAttribute('aria-pressed',nw.includes(w));box.querySelector('.plt').textContent=plText(it);clearTimeout(sayT);sayT=setTimeout(()=>say(''),9000)}});
 const effBtns=(i,day)=>`<div class="eff" role="group" aria-label="How hard was ${esc(label(i.n))}">${[1,2,3].map(e=>`<button data-e="${e}" data-en="${esc(i.n)}" data-ed="${day}" aria-pressed="${i.e===e}">${EFF[e]}</button>`).join('')}</div>`;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e]');if(!b||!ready)return;const{en,ed}=b.dataset,e=+b.dataset.e,items=structuredClone(days[ed]||[]),it=items.find(i=>i.n===en);if(!it)return;
  if(it.e===e&&!b.closest('#msg'))delete it.e;else it.e=e;save(ed,items);if(b.closest('#msg')){say(label(en)+' was '+EFF[e].toLowerCase()+'.');sayT=setTimeout(()=>say(''),2000)}});
-const list=day=>days[day].map((i,a)=>`<div class="it"><div class="row"><span>${icon(i.n)}<span>${esc(label(i.n))}<small>${esc(musTxt(i))}</small></span></span><button data-n="${esc(i.n)}" data-day="${day}" aria-label="Add numbers for ${esc(label(i.n))}">Numbers</button><button data-x="${day}|${a}|-1" aria-label="Remove ${esc(label(i.n))}" class="x">×</button></div>${plBtns(i,day)}${effBtns(i,day)}${i.sets.length?`<div class="sets">${i.sets.map((s,b)=>`<button data-x="${day}|${a}|${b}" aria-label="Remove ${esc(setTxt(s))}">${esc(setTxt(s))} ×</button>`).join('')}</div>`:''}</div>`).join('');
+// weight, sets and reps are typed right on each exercise; every row is one entry in i.sets
+const DUMB=['Dumbbell press','Dumbbell incline press','Dumbbell shoulder press','Lateral raise','Rear lateral raise','Incline dumbbell row','Dumbbell row','Dumbbell curl'],BODY=['Pushup','Pullup','Abs','Plank','Hanging leg raise','Core roller','TRX row','Box jump'];
+const colsOf=i=>{const has=k=>i.sets.some(x=>x[k]);
+ if(i.n===RUN)return[['mi','Miles'],['m','Minutes']];
+ if(light(i))return[['m','Minutes'],...(i.n==='Rowing machine'||has('d')?[['d','Meters']]:[]),...(['Treadmill','Elliptical'].includes(i.n)||has('mi')?[['mi','Miles']]:[])];
+ return[...(BODY.includes(i.n)&&!has('w')?[]:[['w',DUMB.includes(i.n)?'Lb each hand':'Weight (lb)']]),['s','Sets'],['r','Reps']]};
+const lastSet=(n,day)=>{const k=keys().find(k=>k<day&&days[k].some(i=>i.n===n&&i.sets.some(x=>setTxt(x))));return k?days[k].find(i=>i.n===n).sets.find(x=>setTxt(x)):{}};
+const rowsOf=(i,day,a)=>{const C=colsOf(i),L=lastSet(i.n,day),rows=i.sets.length?i.sets:[{}];
+ const hint=(k,b)=>b?'':k==='w'&&BARBELL.includes(i.n)?plateLb(i)||'':k==='w'&&DUMB.includes(i.n)&&!L.ea?'':L[k]||'';
+ return rows.map((x,b)=>`<div class="inp" style="--n:${C.length}">${C.map(([k,l])=>`<label>${b?'':l}<input data-f="${k}" data-ed="${day}" data-en="${esc(i.n)}" data-b="${b}" inputmode="${k==='s'||k==='r'?'numeric':'decimal'}" autocomplete="off" enterkeyhint="done" aria-label="${l}, ${esc(label(i.n))}" value="${x[k]||''}" placeholder="${hint(k,b)}"></label>`).join('')}${rows.length>1?`<button class="x" data-x="${day}|${a}|${b}" aria-label="Remove this row">×</button>`:''}</div>`
+  +(DUMB.includes(i.n)&&x.w&&!x.ea?`<div class="ask1"><span>Is ${x.w} lb the number on one dumbbell?</span><div><button data-each="1" data-ed="${day}" data-en="${esc(i.n)}" data-b="${b}">Yes</button><button data-each="2" data-ed="${day}" data-en="${esc(i.n)}" data-b="${b}">No, it's both</button></div></div>`:'')).join('')
+  +(i.sets.some(x=>setTxt(x))&&!light(i)?`<button class="addr" data-add="${esc(i.n)}" data-ed="${day}">+ Different weight or reps</button>`:'')};
+const typing=()=>{const e=document.activeElement;return!!(e&&e.matches&&e.matches('input[data-f]'))};
+let dirty='',dirtyT;const flush=()=>{if(!dirty)return;clearTimeout(dirtyT);const d=dirty;dirty='';pending--;save(d,days[d])};
+document.addEventListener('click',e=>{if(typing()&&e.target.closest('button,summary'))document.activeElement.blur();if(e.target.closest('button'))flush()},true);
+document.addEventListener('visibilitychange',()=>document.hidden&&flush());addEventListener('pagehide',flush);
+// wait before saving on blur: redrawing at once would remove the next box, or the button being tapped
+document.addEventListener('focusout',e=>{if(e.target.matches('input[data-f]'))setTimeout(()=>{if(!typing())flush()},400)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&typing())e.target.blur()});
+document.addEventListener('input',e=>{const f=e.target;if(!f.matches('input[data-f]')||!ready)return;const{en,ed,b}=f.dataset,k=f.dataset.f,t=f.value.trim().replace(/,(?=\d{3})/g,'').replace(',','.'),v=t===''?0:+t;
+ const bad=!(v>=0&&v<1e6)||((k==='s'||k==='r')&&v%1)||(k==='s'&&v>99);f.classList.toggle('bad',bad);if(bad)return;
+ if(dirty&&dirty!==ed)flush();
+ const items=structuredClone(days[ed]||[]),it=items.find(i=>i.n===en);if(!it)return;
+ const x=it.sets[b]||(it.sets[b]={});if(v)x[k]=v;else delete x[k];
+ if(k==='w'){if(DUMB.includes(en)&&v)x.ea=1;else delete x.ea;
+  if(it.p){delete it.p;const w=f.closest('.it');w.querySelectorAll('[data-pl]').forEach(q=>q.setAttribute('aria-pressed',false));w.querySelector('.plt').textContent=plText(it)}}
+ if(!b||b==='0')if(it.sets.length===1&&!Object.keys(x).length)it.sets=[];
+ days[ed]=items;if(!dirty){dirty=ed;pending++}clearTimeout(dirtyT);dirtyT=setTimeout(flush,600)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),h=e.target.closest('[data-each]');if((!a&&!h)||!ready)return;const ed=(a||h).dataset.ed,en=a?a.dataset.add:h.dataset.en,items=structuredClone(days[ed]||[]),it=items.find(i=>i.n===en);if(!it)return;
+ if(a){it.sets=it.sets.filter(x=>setTxt(x));it.sets.push({})}else{const x=it.sets[+h.dataset.b];if(h.dataset.each==='2')x.w=x.w/2;x.ea=1}save(ed,items)});
+const list=day=>days[day].map((i,a)=>`<div class="it"><div class="row"><span>${icon(i.n)}<span>${esc(label(i.n))}<small>${esc(musTxt(i))}</small></span></span><button data-x="${day}|${a}|-1" aria-label="Remove ${esc(label(i.n))}" class="x">×</button></div>${plBtns(i,day)}${rowsOf(i,day,a)}${effBtns(i,day)}</div>`).join('');
 $('rf').onsubmit=e=>{e.preventDefault();if(!ready)return;
  const g=i=>{const v=$(i).value.trim().replace(',','.');return v===''?0:+v},mi=g('mi'),m=g('rmin'),t=provo().day,day=$('rday').value||t;
  if(!(mi>0&&mi<200))return say('Enter how many miles you ran.');
@@ -408,10 +440,6 @@ function streaks(){const t=provo().day,has=k=>(days[k]||[]).length>0,K=keys().fi
  return{now,best}}
 const show=v=>{for(const x of['today','body','explore','progress'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.v==='body'){bday='';drawBody()}show(b.dataset.v)}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;show('today');
- if(n===RUN){$('rday').value=b.dataset.day===provo().day?'':b.dataset.day;$('rf').scrollIntoView({block:'center'});return $('mi').focus({preventScroll:true})}
- if(by[n])$('ex').value=n;else{$('ex').value='+';$('oname').value=n}
- $('day').value=b.dataset.day===provo().day?'':b.dataset.day;draw();$('num').open=true;$('num').scrollIntoView({block:'center'});$(kind()==='c'?'m':'w').focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||!ready)return;const[d,a,s]=b.dataset.x.split('|'),old=days[d],items=structuredClone(old);
  if(s<0)items.splice(a,1);else items[a].sets.splice(s,1);save(d,items);say('Removed.',()=>{say('');save(d,old)})});
 // ---------- recommendations: areas trained under 2 days a week, biggest gap first. picks = best option first; hits = everything that counts.
@@ -462,7 +490,7 @@ function setPlan(p){PLAN=p;drawPlan();q=q.then(()=>db.doc(base+'/_plan').set({pl
 function drawPlan(){const t=provo().day,P=PLAN&&PLAN.date===t?PLAN:null,did=new Set((days[t]||[]).map(i=>i.n));
  $('mins').innerHTML=[20,30,45,60].map(m=>`<button data-min="${m}" aria-pressed="${!!P&&P.T===m}" ${ready?'':'disabled'}>${m} min</button>`).join('');
  if(!P){$('plist').innerHTML='';$('pnote').textContent='';return}
- const last=n=>{const k=keys().find(k=>k<t&&days[k].some(i=>i.n===n&&topLb(i)));return k?' Last time '+topLb(days[k].find(i=>i.n===n))+' lb.':''};
+ const last=n=>{const k=keys().find(k=>k<t&&days[k].some(i=>i.n===n&&topLb(i)));return k?' Last time '+topLb(days[k].find(i=>i.n===n))+' lb'+(days[k].find(i=>i.n===n).sets.some(x=>x.ea)?' each hand':'')+'.':''};
  const row=(n,txt,sw)=>`<div class="pl ${did.has(n)?'ok':''}">${icon(n)}<div><b>${esc(label(n))}</b><small>${txt}</small></div><div class="bt">${did.has(n)?'<b>Done</b>':(sw?`<button class="sw" data-sw="${n}">Swap</button>`:'')+`<button data-do="${n}">Done</button>`}</div></div>`;
  const warm=P.l.length?`<div class="pl">${icon(P.home?'Outdoor run':'Rowing machine')}<div><b>Warm up</b><small>${P.home?'5 min brisk walk or easy jog':'5 min easy rowing, then a light set of each lift'}</small></div></div>`:'';
  $('plist').innerHTML=warm+P.l.map(n=>row(n,by[n].go+'.'+last(n),!P.home)).join('')+(P.c?row(P.c,'10 min, steady',false):'');
@@ -475,7 +503,7 @@ $('recs').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&ready&&!(days[p
 $('more').onclick=()=>{skip++;recs();scrollTo(0,0)};
 function draw(){
  const t=provo().day,sel=$('day').value||t,K=keys();
- $('now').innerHTML=(days[sel]||[]).length?`<h3 style="margin-bottom:14px">${sel===t?"Today's workout":esc(fmt(sel,{weekday:'long',month:'short',day:'numeric'}))}</h3>`+list(sel):`<h3>Nothing logged ${sel===t?'today':'that day'}</h3><p class="soft" style="margin-top:8px">Your workout builds here as you tap.</p>`;
+ if(!typing())$('now').innerHTML=(days[sel]||[]).length?`<h3 style="margin-bottom:14px">${sel===t?"Today's workout":esc(fmt(sel,{weekday:'long',month:'short',day:'numeric'}))}</h3>`+list(sel):`<h3>Nothing logged ${sel===t?'today':'that day'}</h3><p class="soft" style="margin-top:8px">Your workout builds here as you tap.</p>`;
  const mon=plus(t,-((D(t).getUTCDay()+6)%7)),wk=[...Array(8)].map((_,i)=>{const a=plus(mon,(i-7)*7),z=plus(a,6);return{a,n:K.filter(k=>k>=a&&k<=z).length}});
  $('bars').innerHTML=wk.map(w=>`<div>${w.n||''}<i style="height:${w.n/7*105}px"></i>${fmt(w.a,{month:'numeric',day:'numeric'})}</div>`).join('');
  const nw=wk[7].n,sk=streaks(),miles=f=>Math.round(K.filter(f).flatMap(k=>days[k]).filter(i=>i.n===RUN).flatMap(i=>i.sets).reduce((a,x)=>a+(x.mi||0),0)*10)/10,m0=plus(t,-27);
@@ -486,7 +514,7 @@ function draw(){
  const bal=G.map(g=>[g,K.filter(k=>k>=m0&&k<=t&&days[k].some(i=>i.g===g)).length]),mx=Math.max(1,...bal.map(a=>a[1]));
  $('bal').innerHTML=bal.map(([g,c])=>`<div><span>${g}</span><i><b style="width:${c/mx*100}%"></b></i><span>${c}</span></div>`).join('');
  const open=new Set([...document.querySelectorAll('#hist details[open]')].map(d=>d.dataset.d));
- $('hist').innerHTML=K.map(k=>`<details data-d="${k}" ${open.has(k)?'open':''}><summary>${fmt(k,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}: ${days[k].map(i=>esc(label(i.n))).join(', ')}</summary><div>${list(k)}</div></details>`).join('')||'<p class="soft">Your past workouts will be listed here.</p>';
+ if(!typing())$('hist').innerHTML=K.map(k=>`<details data-d="${k}" ${open.has(k)?'open':''}><summary>${fmt(k,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}: ${days[k].map(i=>esc(label(i.n))).join(', ')}</summary><div>${list(k)}</div></details>`).join('')||'<p class="soft">Your past workouts will be listed here.</p>';
  taps();recs();fields();drawBody();drawPlan()}
 $('bcopy').onclick=async()=>{const v=JSON.stringify({app:'gym',days:Object.fromEntries(keys().map(k=>[k,days[k]])),fav:FAV});
  try{await navigator.clipboard.writeText(v);say('Backup copied.')}catch(e){$('bbox').value=v;$('bbox').select();say('Copy the selected text.')}setTimeout(()=>say(''),5000)};
@@ -496,7 +524,7 @@ $('brest').onclick=()=>{if(!ready)return;let v;try{v=JSON.parse($('bbox').value.
  for(const[d,l]of Object.entries(v.days)){if(!/^\d{4}-\d\d-\d\d$/.test(d)||isNaN(D(d))||!Array.isArray(l))continue;
   const cur=structuredClone(days[d]||[]);
   for(const i of l){if(!i||typeof i.n!=='string'||!i.n||i.n.length>60)continue;
-   const sets=(Array.isArray(i.sets)?i.sets:[]).map(x=>Object.fromEntries(['w','r','s','m','d','mi'].filter(k=>num(x&&x[k])).map(k=>[k,x[k]]))).filter(x=>Object.keys(x).length);
+   const sets=(Array.isArray(i.sets)?i.sets:[]).map(x=>Object.fromEntries(['w','r','s','m','d','mi','ea'].filter(k=>num(x&&x[k])).map(k=>[k,x[k]]))).filter(x=>Object.keys(x).length);
    const old=cur.find(o=>o.n===i.n);if(!old)cur.push({n:i.n,g:G.includes(i.g)?i.g:'Other',sets,...([1,2,3].includes(i.e)?{e:i.e}:{}),...(platesOf(i).length?{p:platesOf(i)}:{}),...(Object.hasOwn(MN,i.mu||'')?{mu:i.mu}:{})});else if(!old.sets.length)old.sets=sets}
   if(cur.length){save(d,cur);c++}}
  if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:3})).catch(()=>{});draw()}
