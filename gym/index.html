@@ -53,6 +53,10 @@ svg.m{width:48px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tap [aria-pressed=true]::after{border-color:#2f49d1;background:#2f49d1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.5 3.5L15 7' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px}
 #all h3{margin-top:20px}.it{padding:14px 0;border-top:1px solid var(--line)}.it .row>span{display:flex;gap:12px;align-items:center;font-weight:600;flex:1}.it small{display:block;font-size:13px;font-weight:400;color:var(--soft)}.it button{font-size:15px;min-height:44px;padding:6px 12px}
 .it .x{background:none;border:0;width:44px;padding:0;font-size:24px;font-weight:400;color:var(--soft)}
+.plw{margin-top:10px}.plw small.plt{font-size:14px;margin-bottom:6px;display:block}.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.plates button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:6px;font-size:16px;font-weight:600}
+.plates i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#10163a 0 17%,var(--c) 19% 58%,#0003 60% 66%,var(--c) 68%)}[data-pl="25"]{--c:#35c05f}[data-pl="35"]{--c:#ffd42e}[data-pl="45"]{--c:#74cbff}
+.plates [aria-pressed=true]{background:var(--c)!important;border-color:var(--c);color:#10163a}.plates [aria-pressed=true] i{background:radial-gradient(circle,#fff 0 20%,#10163a 23%)}
+#msg.ask .plw{width:100%;margin:0}#msg.ask .plates button{background:#e7ebfa;color:#10163a}#msg.ask .plt{color:#4b5478}
 .eff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.eff button{font-weight:500;background:none;color:var(--soft)}.eff [aria-pressed=true]{color:#10163a;font-weight:600;background:#ffd84a;border-color:#ffd84a}.eff [data-e="2"][aria-pressed=true]{background:#ff9d3c;border-color:#ff9d3c}.eff [data-e="3"][aria-pressed=true]{background:#ff6b70;border-color:#ff6b70}
 #msg.ask{flex-wrap:wrap}#msg.ask .eff{width:100%;margin:0 0 4px}#msg.ask .eff button{background:#e7ebfa;color:#10163a}
 #mins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}#mins button{padding:8px 4px}#mins [aria-pressed=true]{background:#fff;color:#10163a}
@@ -80,6 +84,7 @@ form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size
 <label>Exercise<select id="ex"></select></label>
 <div class="two" id="own" hidden><label>Name<input id="oname" maxlength="40"></label><label>Type<select id="okind"><option value="s">Weights</option><option value="c">Cardio</option></select></label><label>Main muscle<select id="omu"></select></label></div>
 <p id="last" class="soft"></p>
+<div class="plates" id="fpl" role="group" aria-label="Plates on each side" hidden><button type="button" data-pl="25" aria-pressed="false"><i></i>25s</button><button type="button" data-pl="35" aria-pressed="false"><i></i>35s</button><button type="button" data-pl="45" aria-pressed="false"><i></i>45s</button></div>
 <div class="two three" id="sf"><label>Weight (lb)<input id="w" inputmode="decimal"></label><label>Sets<input id="ns" inputmode="numeric"></label><label>Reps<input id="r" inputmode="numeric"></label></div>
 <div class="two" id="cf"><label>Minutes (optional)<input id="m" inputmode="decimal"></label><label>Meters (optional)<input id="d" inputmode="numeric"></label></div>
 <label>Day (blank means today)<input id="day" type="date"></label>
@@ -342,10 +347,10 @@ function save(day,items,ok){
 }
 const kind=()=>$('ex').value==='+'?$('okind').value:by[$('ex').value].k;
 const nm=()=>$('ex').value==='+'?$('oname').value.trim():$('ex').value;
-function fields(){const c=kind()==='c';$('own').hidden=$('ex').value!=='+';$('sf').hidden=c;$('cf').hidden=!c;
- const n=nm(),k=keys().find(k=>k<provo().day&&days[k].some(i=>i.n===n&&i.sets.length));
- $('last').textContent=k?'Last time, '+fmt(k,{month:'short',day:'numeric'})+': '+days[k].find(i=>i.n===n).sets.map(setTxt).join(', '):by[n]?by[n].how+' Try '+by[n].go+'.':''}
-$('ex').addEventListener('change',()=>['w','r','ns','m','d'].forEach(i=>$(i).value=''));$('ex').onchange=$('okind').onchange=$('oname').oninput=fields;$('day').onchange=()=>draw();
+function fields(){const c=kind()==='c';$('own').hidden=$('ex').value!=='+';$('sf').hidden=c;$('fpl').hidden=!BARBELL.includes($('ex').value);$('cf').hidden=!c;
+ const n=nm(),k=keys().find(k=>k<provo().day&&days[k].some(i=>i.n===n&&(i.sets.length||plateLb(i))));
+ $('last').textContent=k?'Last time, '+fmt(k,{month:'short',day:'numeric'})+': '+(i=>[plateLb(i)?plText(i):'',...i.sets.map(setTxt)].filter(Boolean).join(', '))(days[k].find(i=>i.n===n)):by[n]?by[n].how+' Try '+by[n].go+'.':''}
+$('ex').addEventListener('change',()=>(['w','r','ns','m','d'].forEach(i=>$(i).value=''),document.querySelectorAll('#fpl button').forEach(b=>b.setAttribute('aria-pressed',false))));$('ex').onchange=$('okind').onchange=$('oname').oninput=fields;$('day').onchange=()=>draw();$('w').addEventListener('input',()=>document.querySelectorAll('#fpl button').forEach(b=>b.setAttribute('aria-pressed',false)));
 $('f').onsubmit=e=>{e.preventDefault();if(!ready)return;
  const n=nm(),c=kind()==='c',num=i=>{const v=$(i).value.trim().replace(/,/g,'');return v===''?0:+v},day=$('day').value||provo().day;
  if(!n)return say('Give the exercise a name first.');
@@ -355,7 +360,7 @@ $('f').onsubmit=e=>{e.preventDefault();if(!ready)return;
  if(!c&&(s.s%1||s.r%1||s.s>99))return say('Use whole numbers for sets and reps.');
  const items=structuredClone(days[day]||[]);let it=items.find(i=>i.n===n);
  if(!it)items.push(it={n,g:by[n]?by[n].g:c?'Cardio':'Other',sets:[],...(!by[n]&&$('omu').value?{mu:$('omu').value}:{})});const got=c?s.m||s.d:s.r||s.w||s.s;if(got)it.sets.push(s);const was0=days[day]||[];
- save(day,items);['w','r','ns','m','d'].forEach(i=>$(i).value='');say('Saved '+label(n)+(got?': '+setTxt(s):'')+'.',()=>{say('');save(day,was0)});if($('ex').value==='+')$('oname').value=''};
+ save(day,items);(['w','r','ns','m','d'].forEach(i=>$(i).value=''),document.querySelectorAll('#fpl button').forEach(b=>b.setAttribute('aria-pressed',false)));say('Saved '+label(n)+(got?': '+setTxt(s):'')+'.',()=>{say('');save(day,was0)});if($('ex').value==='+')$('oname').value=''};
 let FAV=['Rowing machine','Treadmill','Squat','Leg press','Leg curl','Leg extension','Lat pulldown','Pullup','Seated cable row','Dumbbell curl','Triceps extension','Pushup','Dumbbell press','Chest fly machine','Abs'],editing=false;
 const btn=(n,on)=>`<button data-a="${esc(n)}" aria-pressed="${on}" ${ready?'':'disabled'}>${icon(n)}<b>${esc(label(n))}</b><small>${esc(musTxt(prior(n)))}</small>${(l=>l?`<small>${l}</small>`:'')(lastOf(n))}</button>`,lastOf=n=>{const k=keys().find(k=>days[k].some(i=>i.n===n));return k?ago(k):''},prior=n=>Object.values(days).flat().find(i=>i.n===n)||{n};
 function taps(){const did=new Set((days[provo().day]||[]).map(i=>i.n)),on=n=>editing?FAV.includes(n):did.has(n);
@@ -365,17 +370,29 @@ function taps(){const did=new Set((days[provo().day]||[]).map(i=>i.n)),on=n=>edi
 function toggle(n){const day=provo().day,old=days[day]||[],has=old.some(i=>i.n===n);
  save(day,has?old.filter(i=>i.n!==n):[...old,{n,g:groupOf(n),sets:[],...(prior(n).mu?{mu:prior(n).mu}:{})}]);
  say(has?'Removed '+label(n)+'.':label(n)+': how hard?',()=>{say('');save(day,has?old:(days[day]||[]).filter(i=>i.n!==n))});
- if(!has){clearTimeout(sayT);sayT=setTimeout(()=>say(''),9000);$('msg').insertAdjacentHTML('beforeend',effBtns({n},day));$('msg').classList.add('ask')}}
+ if(!has){clearTimeout(sayT);sayT=setTimeout(()=>say(''),9000);$('msg').insertAdjacentHTML('beforeend',plBtns({n},day)+effBtns({n},day));$('msg').classList.add('ask')}}
 const groupOf=n=>by[n]?by[n].g:(Object.values(days).flat().find(i=>i.n===n)||{}).g||'Other';
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)return;const n=b.dataset.a;
  if(!editing||b.closest('#fav'))return toggle(n);
  const old=FAV;FAV=old.includes(n)?old.filter(x=>x!==n):[...old,n];taps();const f=FAV;
  q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:2})).catch(()=>{FAV=old;taps();say('That did not save. Try again.')})});
 $('edit').onclick=()=>{editing=!editing;$('edit').textContent=editing?'Done':'Choose my main buttons';$('edit').setAttribute('aria-pressed',editing);taps()};
+// plates on bench and squat: one pair of each colour, on a 45 lb bar
+const PLATES=[25,35,45],BARBELL=['Bench press','Squat'],platesOf=i=>Array.isArray(i.p)?i.p.filter(x=>PLATES.includes(x)):[];
+const plateLb=i=>platesOf(i).length?45+2*platesOf(i).reduce((a,b)=>a+b,0):0;
+const topLb=i=>Math.max(plateLb(i),...i.sets.map(x=>x.w||0));
+const plText=i=>plateLb(i)?plateLb(i)+' lb with the bar':'Plates on each side';
+const plBtns=(i,day)=>BARBELL.includes(i.n)?`<div class="plw"><small class="plt">${plText(i)}</small><div class="plates" role="group" aria-label="Plates on each side">${PLATES.map(w=>`<button data-pl="${w}" data-en="${esc(i.n)}" data-ed="${day}" aria-pressed="${platesOf(i).includes(w)}"><i></i>${w}s</button>`).join('')}</div></div>`:'';
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-pl]');if(!b)return;const w=+b.dataset.pl,{en,ed}=b.dataset;
+ if(!en){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const sum=[...document.querySelectorAll('#fpl [aria-pressed=true]')].reduce((a,x)=>a+ +x.dataset.pl,0);$('w').value=sum?45+2*sum:'';return}
+ if(!ready)return;const items=structuredClone(days[ed]||[]),it=items.find(i=>i.n===en);if(!it)return;
+ const cur=platesOf(it),nw=cur.includes(w)?cur.filter(x=>x!==w):[...cur,w].sort((a,c)=>a-c);if(nw.length)it.p=nw;else delete it.p;
+ const box=b.closest('#msg');save(ed,items);
+ if(box){b.setAttribute('aria-pressed',nw.includes(w));box.querySelector('.plt').textContent=plText(it);clearTimeout(sayT);sayT=setTimeout(()=>say(''),9000)}});
 const effBtns=(i,day)=>`<div class="eff" role="group" aria-label="How hard was ${esc(label(i.n))}">${[1,2,3].map(e=>`<button data-e="${e}" data-en="${esc(i.n)}" data-ed="${day}" aria-pressed="${i.e===e}">${EFF[e]}</button>`).join('')}</div>`;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e]');if(!b||!ready)return;const{en,ed}=b.dataset,e=+b.dataset.e,items=structuredClone(days[ed]||[]),it=items.find(i=>i.n===en);if(!it)return;
  if(it.e===e&&!b.closest('#msg'))delete it.e;else it.e=e;save(ed,items);if(b.closest('#msg')){say(label(en)+' was '+EFF[e].toLowerCase()+'.');sayT=setTimeout(()=>say(''),2000)}});
-const list=day=>days[day].map((i,a)=>`<div class="it"><div class="row"><span>${icon(i.n)}<span>${esc(label(i.n))}<small>${esc(musTxt(i))}</small></span></span><button data-n="${esc(i.n)}" data-day="${day}">Add numbers</button><button data-x="${day}|${a}|-1" aria-label="Remove ${esc(label(i.n))}" class="x">×</button></div>${effBtns(i,day)}${i.sets.length?`<div class="sets">${i.sets.map((s,b)=>`<button data-x="${day}|${a}|${b}" aria-label="Remove ${esc(setTxt(s))}">${esc(setTxt(s))} ×</button>`).join('')}</div>`:''}</div>`).join('');
+const list=day=>days[day].map((i,a)=>`<div class="it"><div class="row"><span>${icon(i.n)}<span>${esc(label(i.n))}<small>${esc(musTxt(i))}</small></span></span><button data-n="${esc(i.n)}" data-day="${day}" aria-label="Add numbers for ${esc(label(i.n))}">Numbers</button><button data-x="${day}|${a}|-1" aria-label="Remove ${esc(label(i.n))}" class="x">×</button></div>${plBtns(i,day)}${effBtns(i,day)}${i.sets.length?`<div class="sets">${i.sets.map((s,b)=>`<button data-x="${day}|${a}|${b}" aria-label="Remove ${esc(setTxt(s))}">${esc(setTxt(s))} ×</button>`).join('')}</div>`:''}</div>`).join('');
 $('rf').onsubmit=e=>{e.preventDefault();if(!ready)return;
  const g=i=>{const v=$(i).value.trim().replace(',','.');return v===''?0:+v},mi=g('mi'),m=g('rmin'),t=provo().day,day=$('rday').value||t;
  if(!(mi>0&&mi<200))return say('Enter how many miles you ran.');
@@ -445,7 +462,7 @@ function setPlan(p){PLAN=p;drawPlan();q=q.then(()=>db.doc(base+'/_plan').set({pl
 function drawPlan(){const t=provo().day,P=PLAN&&PLAN.date===t?PLAN:null,did=new Set((days[t]||[]).map(i=>i.n));
  $('mins').innerHTML=[20,30,45,60].map(m=>`<button data-min="${m}" aria-pressed="${!!P&&P.T===m}" ${ready?'':'disabled'}>${m} min</button>`).join('');
  if(!P){$('plist').innerHTML='';$('pnote').textContent='';return}
- const last=n=>{const k=keys().find(k=>k<t&&days[k].some(i=>i.n===n&&i.sets.some(x=>x.w)));return k?' Last time '+Math.max(...days[k].find(i=>i.n===n).sets.map(x=>x.w||0))+' lb.':''};
+ const last=n=>{const k=keys().find(k=>k<t&&days[k].some(i=>i.n===n&&topLb(i)));return k?' Last time '+topLb(days[k].find(i=>i.n===n))+' lb.':''};
  const row=(n,txt,sw)=>`<div class="pl ${did.has(n)?'ok':''}">${icon(n)}<div><b>${esc(label(n))}</b><small>${txt}</small></div><div class="bt">${did.has(n)?'<b>Done</b>':(sw?`<button class="sw" data-sw="${n}">Swap</button>`:'')+`<button data-do="${n}">Done</button>`}</div></div>`;
  const warm=P.l.length?`<div class="pl">${icon(P.home?'Outdoor run':'Rowing machine')}<div><b>Warm up</b><small>${P.home?'5 min brisk walk or easy jog':'5 min easy rowing, then a light set of each lift'}</small></div></div>`:'';
  $('plist').innerHTML=warm+P.l.map(n=>row(n,by[n].go+'.'+last(n),!P.home)).join('')+(P.c?row(P.c,'10 min, steady',false):'');
@@ -480,7 +497,7 @@ $('brest').onclick=()=>{if(!ready)return;let v;try{v=JSON.parse($('bbox').value.
   const cur=structuredClone(days[d]||[]);
   for(const i of l){if(!i||typeof i.n!=='string'||!i.n||i.n.length>60)continue;
    const sets=(Array.isArray(i.sets)?i.sets:[]).map(x=>Object.fromEntries(['w','r','s','m','d','mi'].filter(k=>num(x&&x[k])).map(k=>[k,x[k]]))).filter(x=>Object.keys(x).length);
-   const old=cur.find(o=>o.n===i.n);if(!old)cur.push({n:i.n,g:G.includes(i.g)?i.g:'Other',sets,...([1,2,3].includes(i.e)?{e:i.e}:{}),...(Object.hasOwn(MN,i.mu||'')?{mu:i.mu}:{})});else if(!old.sets.length)old.sets=sets}
+   const old=cur.find(o=>o.n===i.n);if(!old)cur.push({n:i.n,g:G.includes(i.g)?i.g:'Other',sets,...([1,2,3].includes(i.e)?{e:i.e}:{}),...(platesOf(i).length?{p:platesOf(i)}:{}),...(Object.hasOwn(MN,i.mu||'')?{mu:i.mu}:{})});else if(!old.sets.length)old.sets=sets}
   if(cur.length){save(d,cur);c++}}
  if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:2})).catch(()=>{});draw()}
  $('bbox').value='';say('Restored '+c+' day'+(c===1?'':'s')+'.');setTimeout(()=>say(''),5000)};
