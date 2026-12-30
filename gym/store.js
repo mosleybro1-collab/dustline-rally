@@ -13,7 +13,9 @@
       delete: () => write(all => { delete all[p]; }),
       onSnapshot: (ok, fail) => {
         if (p !== 'hours/current') return;
-        fetch('hours.json', { cache: 'no-cache' }).then(r => r.json()).then(v => ok({ exists: true, data: () => v })).catch(e => fail && fail(e));
+        // read the hours again on every open, every return to the app, and every 30 minutes
+        const get = () => fetch('hours.json', { cache: 'no-cache' }).then(r => r.json()).then(v => ok({ exists: true, data: () => v })).catch(e => fail && fail(e));
+        get(); setInterval(get, 18e5); document.addEventListener('visibilitychange', () => document.hidden || get());
       }
     }),
     collection: c => ({ onSnapshot: ok => { const f = all => ok(snapCol(c, all)); subs.push(f); f(load()); } })

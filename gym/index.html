@@ -32,14 +32,14 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <style>
 .hero{background:linear-gradient(150deg,#35459f,#1b2359 60%);padding:22px 20px 10px;border-radius:24px}
 #stat{font-size:clamp(84px,27vw,150px);line-height:.86;letter-spacing:-.02em;text-transform:uppercase;margin:12px 0 10px -3px}
-#sub{font-size:19px;font-weight:600}#note{color:#cdd5f5}#note:empty{display:none}
+#sub{font-size:19px;font-weight:600}#note{color:#cdd5f5}#note:empty{display:none}#heads{background:#ffd84a;color:#10163a;font-weight:600;border-radius:12px;padding:10px 14px;margin-top:14px}#fresh{font-size:14px;color:#cdd5f5;margin-top:12px}#fresh a{color:#fff}#fresh b{color:#ffd84a}
 #line{position:relative;height:14px;border-radius:7px;background:#0b1029;margin:22px 0 6px}#line b{position:absolute;top:0;bottom:0;border-radius:7px;background:#fff}
 #line u{position:absolute;top:-6px;height:26px;width:4px;margin-left:-2px;border-radius:2px;background:#ff5a4f;box-shadow:0 0 0 3px #232d6b}
 .ax{display:flex;justify-content:space-between;font-size:13px;color:#cdd5f5}
 .hero details{border-top:1px solid #ffffff2b;margin-top:14px}
 #week div{display:flex;justify-content:space-between;padding:7px 0;color:#dbe1fa}#week .t{font-weight:600;color:#fff}#src{font-size:14px;color:#cdd5f5;padding:8px 0 12px}#src a{color:#fff}
 #days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;margin-top:16px;font-size:13px;color:var(--soft)}
-#days i{display:grid;place-items:center;width:100%;max-width:42px;aspect-ratio:1;margin:0 auto 5px;border-radius:50%;background:var(--hi);font-style:normal;font-weight:600;color:var(--soft)}
+#days .r i{font-size:12px}#days i{display:grid;place-items:center;width:100%;max-width:42px;aspect-ratio:1;margin:0 auto 5px;border-radius:50%;background:var(--hi);font-style:normal;font-weight:600;color:var(--soft)}
 #days .d i{background:#fff;color:#10163a}#days .t i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--blue)}#days .t{color:#fff}
 #stk{flex:none;display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}#stk svg{width:22px;height:22px;color:#ff8a4c}
 svg.m{width:48px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
@@ -59,6 +59,8 @@ svg.m{width:48px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #msg.ask .plw{width:100%;margin:0}#msg.ask .plates button{background:#e7ebfa;color:#10163a}#msg.ask .plt{color:#4b5478}
 .inp{display:flex;gap:8px;align-items:end;margin-top:12px}.inp label{flex:1;font-size:14px;gap:4px}.inp input{width:100%;text-align:center;font-size:18px;font-weight:600;min-height:50px;padding:6px}.inp input::placeholder{color:#6d779f;font-weight:400}.inp input.bad{border-color:#ff6b70}.inp .x{width:36px!important;min-height:50px!important}
 .addr{background:none!important;border:0!important;color:var(--soft);padding:6px 0!important;font-weight:500}.ask1{background:var(--hi);border-radius:12px;padding:12px;margin-top:10px;font-size:15px;display:grid;gap:8px}.ask1 div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ask1 button{background:var(--card)}
+.sore [data-sore="0"][aria-pressed=true]{background:#2f86ff;border-color:#2f86ff;color:#fff}.sore [data-sore="1"][aria-pressed=true]{background:#ffc832;border-color:#ffc832}.sore [data-sore="2"][aria-pressed=true]{background:#ff5a64;border-color:#ff5a64}
+#restb{width:100%;margin-top:14px}#days .r i{background:#2b3a86;color:#fff}#days button{all:unset;cursor:pointer;text-align:center;display:block}#days button:focus-visible{outline:3px solid var(--blue);border-radius:10px}
 .eff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.eff button{font-weight:500;background:none;color:var(--soft)}.eff [aria-pressed=true]{color:#10163a;font-weight:600;background:#ffd84a;border-color:#ffd84a}.eff [data-e="2"][aria-pressed=true]{background:#ff9d3c;border-color:#ff9d3c}.eff [data-e="3"][aria-pressed=true]{background:#ff6b70;border-color:#ff6b70}
 #msg.ask{flex-wrap:wrap}#msg.ask .eff{width:100%;margin:0 0 4px}#msg.ask .eff button{background:#e7ebfa;color:#10163a}
 #mins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}#mins button{padding:8px 4px}#mins [aria-pressed=true]{background:#fff;color:#10163a}
@@ -71,10 +73,10 @@ form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size
 <main>
 <section class="v" id="v-today">
 <div class="hero"><div class="row"><b>BYU Gym</b><span id="date"></span></div>
-<h1 id="stat">Hours</h1><p id="sub"></p><p id="note"></p>
+<h1 id="stat">Hours</h1><p id="sub"></p><p id="note"></p><p id="heads" hidden></p>
 <div id="line"></div><div class="ax"><span>6 AM</span><span>10 AM</span><span>2 PM</span><span>6 PM</span><span>10 PM</span></div>
-<details><summary>Hours this week</summary><div id="week"></div><p id="src"></p></details></div>
-<div class="card"><div class="row"><h3 id="wk">This week</h3><span id="stk"></span></div><div id="days"></div></div>
+<p id="fresh"></p><details><summary>Hours this week</summary><div id="week"></div><p id="src"></p></details></div>
+<div class="card"><div class="row"><h3 id="wk">This week</h3><span id="stk"></span></div><div id="days"></div><button id="restb" disabled>Take a rest day</button><p class="soft" id="resth" style="font-size:14px;margin-top:10px">Forgot one? Tap a past day above to mark it as rest.</p></div>
 <div class="card" id="plan"><h3>What should I do today?</h3><p class="soft" style="margin-top:6px">Pick how long you have.</p><div id="mins"></div><div id="plist"></div><p class="soft" id="pnote"></p></div>
 <div id="log"><h2>What did you do?</h2><p class="soft" style="margin-top:6px">Tap it and it's logged.</p><div class="tap" id="fav"></div></div>
 <div class="card"><div class="row"><h3>Ran outside?</h3><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.700a1.900 1.900 0 1 0 .01 0M13.500 8l-2.500 6 4 3v5M11 14l-2 4H4M13 9l-4 1-2 3M13.500 9l2.500 3h3"/></svg></div>
@@ -151,8 +153,8 @@ nav button{flex:1;max-width:180px;background:none;border:0;color:var(--soft);dis
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // ---------- hours (24h decimals; null = closed). A db doc hours/current may replace any of these.
-let H={checked:'2026-12-28',until:'2027-04-26',regular:[null,[6,22],[6,22],[6,22],[6,22],[6,22],[6,22]],
- special:[['2026-11-26','2026-11-27'],['2026-12-24','2026-12-26'],['2026-12-28','2026-12-30',7,19],['2026-12-31','2027-01-02'],['2027-01-18','2027-01-18',7,19],['2027-02-15','2027-02-15',7,19],['2027-04-03','2027-04-03'],['2027-04-22','2027-04-26',7,19]]};
+let H={checked:'2026-12-30',until:'2027-04-26',regular:[null,[6,22],[6,22],[6,22],[6,22],[6,22],[6,22]],
+ special:[['2026-11-25','2026-11-25',7,19],['2026-11-26','2026-11-27'],['2026-11-28','2026-11-28',7,19],['2026-12-18','2026-12-20',7,19],['2026-12-21','2026-12-27'],['2026-12-28','2026-12-30',7,19],['2026-12-31','2027-01-02'],['2027-01-04','2027-01-05',7,19],['2027-01-18','2027-01-18',7,19],['2027-02-15','2027-02-15',7,19],['2027-04-03','2027-04-03'],['2027-04-22','2027-04-26',7,19]]};
 const iso=d=>d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 const D=s=>new Date(s+'T12:00Z'),plus=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
 const provo=()=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{day:p.year+'-'+p.month+'-'+p.day,h:+p.hour+p.minute/60}};
@@ -164,16 +166,23 @@ function hours(s){const w=D(s).getUTCDay();if(w===0)return{r:[]};
  const g=H.regular[w];if(!g)return{r:[]};
  return{r:w===2?[[g[0],10.75],[12+5/60,g[1]]]:[g]}}
 const span=t=>{const m=Math.max(1,Math.round(t*60)),h=Math.floor(m/60);return(h?h+' hr ':'')+(m%60?m%60+' min':'')};
+// anything unusual in the next 3 days, so a closure is never a surprise
+function headsUp(day){const out=[];for(let i=1;i<=3;i++){const k=plus(day,i),h=hours(k);if(D(k).getUTCDay()===0||!h.sp)continue;out.push({i,k,t:h.r.length?clock(h.r[0][0])+' to '+clock(h.r[h.r.length-1][1]):'closed'})}
+ if(!out.length)return'';const g=[];out.forEach(o=>{const l=g[g.length-1];l&&l.t===o.t?l.b=o:g.push({a:o,b:o,t:o.t})});
+ const nm=o=>o.i===1?'tomorrow':fmt(o.k,{weekday:'long'});const txt=g.map(x=>(x.a===x.b?nm(x.a):nm(x.a)+' through '+nm(x.b))+(x.t==='closed'?': closed':': open '+x.t)).join('. ');return txt.charAt(0).toUpperCase()+txt.slice(1)+'.'}
+const oldDays=day=>Math.round((D(day)-D(H.checked))/864e5);
 function drawHours(){
  const n=provo(),t=hours(n.day),cur=t.r.find(a=>n.h>=a[0]&&n.h<a[1]),nx=t.r.find(a=>a[0]>n.h);
  const nextOpen=()=>{let i=1;while(i<15&&!hours(plus(n.day,i)).r.length)i++;const q=plus(n.day,i);return(i===1?'tomorrow':fmt(q,{weekday:'long',month:'short',day:'numeric'}))+' at '+clock(hours(q).r[0][0])};
  $('stat').textContent=cur?'Open':'Closed';$('date').textContent=fmt(n.day,{weekday:'short',month:'short',day:'numeric'});
  $('sub').textContent=cur?`Until ${clock(cur[1])}, ${span(cur[1]-n.h)} left`:nx?`Opens at ${clock(nx[0])}, in ${span(nx[0]-n.h)}`:`Opens ${nextOpen()}`;
- $('note').textContent=t.sp?'Holiday or limited hours today':t.r.length>1?'Closed 10:45 AM to 12:05 PM on Tuesdays':'';
+ $('note').textContent=t.sp?'Holiday or limited hours today'+(t.r.length&&D(n.day).getUTCDay()===2?'. BYU may also close 10:45 AM to 12:05 PM, as on other Tuesdays':''):t.r.length>1?'Closed 10:45 AM to 12:05 PM on Tuesdays':'';
  const at=h=>Math.max(0,Math.min(100,(h-6)/16*100));
  $('line').innerHTML=t.r.map(a=>`<b style="left:${at(a[0])}%;width:${at(a[1])-at(a[0])}%"></b>`).join('')+(n.h>=6&&n.h<=22?`<u style="left:${at(n.h)}%"></u>`:'');
  $('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const q=plus(n.day,i),h=hours(q).r;
   return`<div class="${i?'':'t'}"><span>${i?fmt(q,{weekday:'short',month:'short',day:'numeric'}):'Today'}</span><span>${h.length?clock(h[0][0])+' – '+clock(h[h.length-1][1]):'Closed'}</span></div>`}).join('');
+ const hu=headsUp(n.day),old=oldDays(n.day);$('heads').textContent=hu;$('heads').hidden=!hu;
+ $('fresh').innerHTML=(old>2||n.day>H.until?'<b>These hours were last checked '+old+' days ago. Confirm before you go.</b> ':'Hours checked '+(old<1?'today':old===1?'yesterday':old+' days ago')+'. ')+'<a href="https://studentwellness.byu.edu/facility-hours">BYU page</a> or <a style="white-space:nowrap" href="tel:+18014223644">801-422-3644</a>';
  $('src').innerHTML=(n.day>H.until?'These hours may be out of date. ':'')+`Student Fitness Center, SFH 293A. From BYU Student Wellness, checked ${esc(fmt(H.checked,{month:'short',day:'numeric',year:'numeric'}))}. Events can change them: <a href="https://studentwellness.byu.edu/facility-hours">see the official page</a>.`;
 }
 // ---------- exercises, all on equipment BYU lists for this gym
@@ -275,9 +284,16 @@ Squat:'quad glu|ham low','Leg press':'quad glu|ham','Hack squat':'quad|glu','Leg
 Abs:'abs|obl','Hanging leg raise':'abs|obl',Plank:'abs|obl low','Core roller':'abs|obl lat','Medicine ball slam':'abs lat|obl fd','Back extension':'low|glu ham','Cable woodchop':'obl|abs'}).map(([n,v])=>[n,v.split('|').map(x=>x.split(' ').filter(Boolean))]));
 const musOf=i=>Object.hasOwn(MU,i.n)?MU[i.n]:[Object.hasOwn(MN,i.mu||'')?[i.mu]:[],[]];
 const EFF=['','Easy','Medium','Hard'],effOf=i=>[1,.75,1,1.5][i.e]||1;
-// how rested a muscle is after an exercise, by days since: 3 resting, 2 recovering, 1 or less ready
+// how rested a muscle is after an exercise, by days since: 3 or more resting, 2 recovering, 1 or less ready
+// rest days and soreness you report, kept beside the workouts
+let REST=[],SORE={};const saveX=()=>{const v={extra:1,rest:REST,sore:SORE};q=q.then(()=>db.doc(base+'/_extra').set(v)).catch(()=>say('That did not save. Try again.'))};
 const light=i=>(by[i.n]?by[i.n].g:i.g)==='Cardio'; // cardio tires a muscle less than lifting
-const restOf=(i,h,gap)=>(h||light(i)?2:3)+(i.e===3?1:i.e===1?-1:0)-gap;
+const restOf=(i,h,gap)=>(h||light(i)?3:4)+(i.e===3?1:i.e===1?-1:0)-gap;
+// recovery level for every muscle today; what you say you feel beats the estimate
+const restMap=()=>{const t=provo().day,o=Object.fromEntries(Object.keys(MN).map(m=>[m,{r:0,ago:7,last:'',said:null}]));
+ for(const k of keys())if(k<=t){const gap=Math.round((D(t)-D(k))/864e5);days[k].forEach(i=>musOf(i).forEach((ms,h)=>ms.forEach(m=>{const a=o[m];if(!a.last)a.last=k;if(!h&&!light(i))a.ago=Math.min(a.ago,gap);const S=SORE[m];if(S&&S.v===0&&k<S.d)return;a.r=Math.max(a.r,Math.min(3,restOf(i,h,gap)))})))}
+ for(const m in o){const S=SORE[m];if(!S||!S.d||S.d>t)continue;const g=Math.round((D(t)-D(S.d))/864e5);if(g===0){o[m].said=S.v;o[m].r=[0,2,3][S.v]}else if(S.v)o[m].r=Math.max(o[m].r,Math.min(3,S.v+1-g+(S.v===2?1:0)))}
+ return o};
 const musTxt=i=>{const t=musOf(i)[0].map(m=>MN[m]).join(', ');return t.charAt(0)+t.slice(1).toLowerCase()};
 $('omu').innerHTML='<option value="">Not sure</option>'+Object.entries(MN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 // right half of each figure, mirrored for the left
@@ -304,9 +320,9 @@ const DEFS='<defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offs
 let bmode='day',bday='',msel='';
 function drawBody(){
  const t=provo().day,rest=bmode==='rest',one=bmode==='day',k0=bday||t,D0=one?(days[k0]?[k0]:[]):keys().filter(k=>k<=t),A=Object.fromEntries(Object.keys(MN).map(m=>[m,{s:0,d:new Set,x:{},r:0,last:''}]));
- D0.forEach(k=>{const gap=Math.round((D(t)-D(k))/864e5);days[k].forEach(i=>musOf(i).forEach((ms,h)=>ms.forEach(m=>{const a=A[m];a.s+=(h?.5:1)*effOf(i);a.d.add(k);if(!a.last)a.last=k;a.r=Math.max(a.r,Math.min(3,restOf(i,h,gap)));const e=a.x[i.n]||(a.x[i.n]={c:0,h});e.c++})))});
+ D0.forEach(k=>{const gap=Math.round((D(t)-D(k))/864e5);days[k].forEach(i=>musOf(i).forEach((ms,h)=>ms.forEach(m=>{const a=A[m];a.s+=(h?.5:1)*effOf(i);a.d.add(k);if(!a.last)a.last=k;const e=a.x[i.n]||(a.x[i.n]={c:0,h});e.c++})))});
  const mx=Math.max(0,...Object.values(A).map(a=>a.s)),N=rest?['Ready','Ready','Recovering','Resting']:['Not worked','Light','Medium','High'];
- const lv=m=>{const v=A[m].s;return rest?Math.max(1,A[m].r):!v?0:one?(v<1?1:v<1.5?2:3):(v<=mx/3?1:v<=mx*2/3?2:3)},cl=m=>(rest?'a':'l')+lv(m);
+ const RM=rest?restMap():null;const lv=m=>{const v=A[m].s;return rest?Math.max(1,RM[m].r):!v?0:one?(v<1?1:v<1.5?2:3):(v<=mx/3?1:v<=mx*2/3?2:3)},cl=m=>(rest?'a':'l')+lv(m);
  const col=rest?['','#2f86ff','#ffc832','#ff2b3a']:['#2b3357','#ffd84a','#ff8c1a','#ff2b3a'];
  if(msel&&!sideHas(bside,msel))bside=bside==='f'?'b':'f';
  const V=bside==='f'?FRONT:BACK,half=`<path class="sil" d="${SIL}"/><path class="sil" d="${HEAD}"/>`+V.map(([m,d,a])=>(m&&!rest&&lv(m)===3?`<path class="glow" d="${d}"/>`:'')).join('')+V.map(([m,d,a])=>`<path class="${m?'mu '+cl(m)+(m===msel?' sel':''):'deco'}"${m?` data-m="${m}"`:''} d="${d}"/><path class="ov" fill="url(#p${a})" d="${d}"/><path class="ov" fill="url(#gs)" d="${d}"/>`+(m&&m===msel?`<path class="pulse" d="${d}"/>`:'')).join('');
@@ -320,13 +336,14 @@ function drawBody(){
  const all=Object.keys(MN),hit=all.filter(m=>rest?lv(m)===1:A[m].s).length;
  $('cov').innerHTML=`<div class="row"><b>${rest?'Ready to train':one?(k0===t?'Muscles worked today':'Muscles worked this day'):'Muscles worked so far'}</b><b>${hit} of ${all.length}</b></div><i><b style="width:${hit/all.length*100}%"></b></i>`;
  $('mlist').innerHTML=all.sort((a,b)=>rest?lv(b)-lv(a):A[b].s-A[a].s).map(m=>`<button data-m="${m}" aria-pressed="${m===msel}"><span>${MN[m]}</span><i><b style="width:${rest?[0,100,55,15][lv(m)]:mx?A[m].s/mx*100:0}%;background:${col[lv(m)]}"></b></i><span>${rest||one?N[lv(m)].replace('Not worked','None').replace('Recovering','Almost'):A[m].d.size+(A[m].d.size===1?' day':' days')}</span></button>`).join('');
- if(!msel)$('mdet').innerHTML=mx||rest?'<h3>Tap a muscle</h3><p class="soft">See what worked it and which exercises train it.</p>':`<h3>${one?'Nothing logged this day':'Nothing logged yet'}</h3><p class="soft">Log an exercise and its muscles light up here. Tap any muscle to see what trains it.</p>`;
+ if(!msel)$('mdet').innerHTML=mx||rest?(rest?'<h3>Sore somewhere?</h3><p class="soft">Tap the muscle and say how it feels. That updates the map and your workout plan.</p>':'<h3>Tap a muscle</h3><p class="soft">See what worked it and which exercises train it.</p>'):`<h3>${one?'Nothing logged this day':'Nothing logged yet'}</h3><p class="soft">Log an exercise and its muscles light up here. Tap any muscle to see what trains it.</p>`;
  else{const a=A[msel],xs=Object.entries(a.x).sort((p,q)=>p[1].h-q[1].h||q[1].c-p[1].c),tr=X.filter(x=>MU[x.n][0].includes(msel)).map(x=>label(x.n));
-  $('mdet').innerHTML=`<div class="row"><h3>${MN[msel]}</h3><b>${N[lv(msel)]}</b></div>`+(rest?`<p>${a.last?'Last worked '+ago(a.last).toLowerCase()+'.':'Not worked yet.'}</p>`:xs.length?`<p>${one?'Worked by':`Worked on ${a.d.size} day${a.d.size>1?'s':''} by`} ${xs.map(([n,e])=>esc(label(n))+(e.h?' (helping)':'')+(!one&&e.c>1?' '+e.c+' times':'')).join(', ')}.</p>`:'')+(tr.length?`<p class="soft">Exercises that train it: ${tr.join(', ')}.</p>`:msel==='fore'?'<p class="soft">Pullups, curls and deadlifts all train your grip.</p>':'')}
- $('bnote').textContent=rest?'A rough guide: a muscle you trained directly shows as resting that day, recovering the next, and ready after that. Hard exercises add a day and easy ones take one off. How sore you feel matters more.':one?'A main muscle counts fully and a helping muscle counts half. Hard exercises count more and easy ones count less.':'Overall compares each muscle with your most worked one. Helping muscles count half. Hard exercises count more and easy ones count less.'}
+  $('mdet').innerHTML=`<div class="row"><h3>${MN[msel]}</h3><b>${N[lv(msel)]}</b></div>`+(rest?`<p>${a.last?'Last worked '+ago(a.last).toLowerCase()+'.':'Not worked yet.'} How does it feel today?</p><div class="eff sore" role="group" aria-label="How sore">${['Not sore','A little','Very sore'].map((x,v)=>`<button data-sore="${v}" aria-pressed="${RM[msel].said===v}">${x}</button>`).join('')}</div>`:xs.length?`<p>${one?'Worked by':`Worked on ${a.d.size} day${a.d.size>1?'s':''} by`} ${xs.map(([n,e])=>esc(label(n))+(e.h?' (helping)':'')+(!one&&e.c>1?' '+e.c+' times':'')).join(', ')}.</p>`:'')+(tr.length?`<p class="soft">Exercises that train it: ${tr.join(', ')}.</p>`:msel==='fore'?'<p class="soft">Pullups, curls and deadlifts all train your grip.</p>':'')}
+ $('bnote').textContent=rest?'A muscle you trained directly rests that day and the next, recovers for two more, then shows ready. Hard exercises add a day and easy ones take one off. This is an estimate, so what you tell it about soreness always wins.':one?'A main muscle counts fully and a helping muscle counts half. Hard exercises count more and easy ones count less.':'Overall compares each muscle with your most worked one. Helping muscles count half. Hard exercises count more and easy ones count less.'}
 const flip=()=>{$('body').classList.add('turn');setTimeout(()=>{bside=bside==='f'?'b':'f';if(msel&&!sideHas(bside,msel))msel='';drawBody();$('body').classList.remove('turn')},160)};
 $('turn').onclick=flip;
 let sx=null,sy=0;$('body').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});addEventListener('pointercancel',()=>sx=null);addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(e.clientY-sy)*1.5)flip();sx=null});
+$('mdet').addEventListener('click',e=>{const b=e.target.closest('[data-sore]');if(!b||!ready||!msel)return;const v=+b.dataset.sore,t=provo().day,c=SORE[msel];if(c&&c.d===t&&c.v===v)delete SORE[msel];else SORE[msel]={d:t,v};saveX();drawBody();drawPlan()});
 $('v-body').addEventListener('click',e=>{const m=e.target.closest('[data-m]'),b=e.target.closest('[data-b]');
  if(m){msel=msel===m.dataset.m?'':m.dataset.m;const f=m.closest('#mlist')&&m.dataset.m;drawBody();if(f)$('mlist').querySelector(`[data-m="${f}"]`).focus({preventScroll:true})}else if(b){bmode=b.dataset.b;drawBody()}});
 $('bprev').onclick=()=>{bday=plus(bday||provo().day,-1);drawBody()};
@@ -434,12 +451,17 @@ $('rf').onsubmit=e=>{e.preventDefault();if(!ready)return;
  $('mi').value=$('rmin').value=$('rday').value='';save(day,items);say('Added '+mi+' mi'+(day===t?'':' on '+fmt(day,{month:'short',day:'numeric'}))+'.',()=>{say('');save(day,old)})};
 // Streak: days in a row with something logged. Sundays never add to it or break it; a holiday closure never breaks it but counts if something is logged; today only counts once logged.
 const sun=k=>D(k).getUTCDay()===0,shut=k=>!hours(k).r.length;
-function streaks(){const t=provo().day,has=k=>(days[k]||[]).length>0,K=keys().filter(k=>!sun(k)&&k<=t);
- let k=has(t)&&!sun(t)?t:plus(t,-1),now=0;while(shut(k)||has(k)){if(!sun(k)&&has(k))now++;k=plus(k,-1)}
- let best=0,run=0,prev='';for(const d of K.reverse()){let y=plus(d,-1);while(sun(y)||shut(y)&&!has(y))y=plus(y,-1);run=prev===y?run+1:1;prev=d;best=Math.max(best,run)}
+const resting=k=>REST.includes(k)&&!(days[k]||[]).length,skipDay=k=>shut(k)||resting(k);
+function streaks(){const t=provo().day,has=k=>(days[k]||[]).length>0,K=keys().filter(k=>!sun(k)&&k<=t),first=K[K.length-1]||t;
+ let k=has(t)&&!sun(t)?t:plus(t,-1),now=0;while(k>=first&&(skipDay(k)||has(k))){if(!sun(k)&&has(k))now++;k=plus(k,-1)}
+ let best=0,run=0,prev='';for(const d of K.reverse()){let y=plus(d,-1);while(y>first&&(sun(y)||skipDay(y)&&!has(y)))y=plus(y,-1);run=prev===y?run+1:1;prev=d;best=Math.max(best,run)}
  return{now,best}}
+function setRest(k){const on=REST.includes(k);REST=on?REST.filter(x=>x!==k):[...REST,k].sort();saveX();draw();
+ say(on?'Rest day removed.':(k===provo().day?'Rest day set. Your streak is safe.':fmt(k,{weekday:'long'})+' is now a rest day.'),()=>{say('');REST=on?[...REST,k].sort():REST.filter(x=>x!==k);saveX();draw()})}
+$('restb').onclick=()=>ready&&setRest(provo().day);
+$('days').onclick=e=>{const b=e.target.closest('[data-rd]');if(b&&ready)setRest(b.dataset.rd)};
 const show=v=>{for(const x of['today','body','explore','progress'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.v==='body'){bday='';drawBody()}show(b.dataset.v)}};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.v==='body'){bday='';msel='';if(bmode!=='all')bmode=(days[provo().day]||[]).length?'day':'rest';drawBody()}show(b.dataset.v)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||!ready)return;const[d,a,s]=b.dataset.x.split('|'),old=days[d],items=structuredClone(old);
  if(s<0)items.splice(a,1);else items[a].sets.splice(s,1);save(d,items);say('Removed.',()=>{say('');save(d,old)})});
 // ---------- recommendations: areas trained under 2 days a week, biggest gap first. picks = best option first; hits = everything that counts.
@@ -471,8 +493,7 @@ function recs(){
 // ---------- today's plan: rested muscles first, about 7 minutes per lift, 10 minutes of cardio in longer sessions
 let PLAN=null;const HOME=['Pushup','Plank','Abs'];
 const gymOpen=()=>{const n=provo();return hours(n.day).r.some(a=>n.h<a[1]-.25)};
-const need=()=>{const t=provo().day,o=Object.fromEntries(Object.keys(MN).map(m=>[m,{r:0,ago:7}]));
- for(const k of keys())if(k<=t){const gap=Math.round((D(t)-D(k))/864e5);if(gap<8)days[k].forEach(i=>musOf(i).forEach((ms,h)=>ms.forEach(m=>{o[m].r=Math.max(o[m].r,restOf(i,h,gap));if(!h&&!light(i))o[m].ago=Math.min(o[m].ago,gap)})))}return o};
+const need=restMap;
 function pickLifts(n,home,have,skipSet){
  const o=need(),out=[],seen={},done=new Set(Object.values(days).flat().map(i=>i.n)),today=new Set((days[provo().day]||[]).map(i=>i.n)),core=new Set(AREAS.flatMap(a=>a.picks));
  have.forEach(x=>musOf({n:x}).forEach((ms,h)=>ms.forEach(m=>seen[m]=(seen[m]||0)+(h?.4:1))));
@@ -509,14 +530,15 @@ function draw(){
  const nw=wk[7].n,sk=streaks(),miles=f=>Math.round(K.filter(f).flatMap(k=>days[k]).filter(i=>i.n===RUN).flatMap(i=>i.sets).reduce((a,x)=>a+(x.mi||0),0)*10)/10,m0=plus(t,-27);
  $('wk').textContent=nw?`${nw} this week`:'This week';
  $('stk').innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1 4 6 6.500 6 12a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5.500.5 1.500 1.200 2.200 2 2.500C10 8 10.500 5 12 2.500z"/></svg>'+sk.now+' day streak';
- $('days').innerHTML=[...Array(7)].map((_,i)=>{const k=plus(mon,i),d=K.includes(k);return`<div class="${d?'d ':''}${k===t?'t':''}"><i>${D(k).getUTCDate()}</i>${fmt(k,{weekday:'short'})}</div>`}).join('');
+ $('days').innerHTML=[...Array(7)].map((_,i)=>{const k=plus(mon,i),d=K.includes(k),r=resting(k),can=k<=t&&!d&&!shut(k),c=`${d?'d ':r?'r ':''}${k===t?'t':''}`,b=`<i>${r?'Rest':D(k).getUTCDate()}</i>${fmt(k,{weekday:'short'})}`;return can?`<button class="${c}" data-rd="${k}" aria-pressed="${r}" aria-label="${fmt(k,{weekday:'long'})}, ${r?'rest day, tap to undo':'tap to mark as a rest day'}">${b}</button>`:`<div class="${c}">${b}</div>`}).join('');
+ $('restb').disabled=!ready;$('restb').hidden=K.includes(t)||shut(t);$('restb').textContent=resting(t)?'Undo rest day':'Take a rest day';
  $('stats').innerHTML=[[sk.now,'day streak'],[sk.best,'best streak'],[K.length,'total days'],[nw,nw===1?'day this week':'days this week'],[miles(k=>k>=mon),'miles outside this week'],[miles(()=>1),'miles outside total']].map(a=>`<div><span class="big">${a[0]}</span>${a[1]}</div>`).join('');
  const bal=G.map(g=>[g,K.filter(k=>k>=m0&&k<=t&&days[k].some(i=>i.g===g)).length]),mx=Math.max(1,...bal.map(a=>a[1]));
  $('bal').innerHTML=bal.map(([g,c])=>`<div><span>${g}</span><i><b style="width:${c/mx*100}%"></b></i><span>${c}</span></div>`).join('');
  const open=new Set([...document.querySelectorAll('#hist details[open]')].map(d=>d.dataset.d));
  if(!typing())$('hist').innerHTML=K.map(k=>`<details data-d="${k}" ${open.has(k)?'open':''}><summary>${fmt(k,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}: ${days[k].map(i=>esc(label(i.n))).join(', ')}</summary><div>${list(k)}</div></details>`).join('')||'<p class="soft">Your past workouts will be listed here.</p>';
  taps();recs();fields();drawBody();drawPlan()}
-$('bcopy').onclick=async()=>{const v=JSON.stringify({app:'gym',days:Object.fromEntries(keys().map(k=>[k,days[k]])),fav:FAV});
+$('bcopy').onclick=async()=>{const v=JSON.stringify({app:'gym',days:Object.fromEntries(keys().map(k=>[k,days[k]])),fav:FAV,rest:REST});
  try{await navigator.clipboard.writeText(v);say('Backup copied.')}catch(e){$('bbox').value=v;$('bbox').select();say('Copy the selected text.')}setTimeout(()=>say(''),5000)};
 $('brest').onclick=()=>{if(!ready)return;let v;try{v=JSON.parse($('bbox').value.trim())}catch(e){}
  if(!v||v.app!=='gym'||typeof v.days!=='object'||!v.days)return say('That is not a full backup. Copy it again and paste all of it.');
@@ -527,6 +549,7 @@ $('brest').onclick=()=>{if(!ready)return;let v;try{v=JSON.parse($('bbox').value.
    const sets=(Array.isArray(i.sets)?i.sets:[]).map(x=>Object.fromEntries(['w','r','s','m','d','mi','ea'].filter(k=>num(x&&x[k])).map(k=>[k,x[k]]))).filter(x=>Object.keys(x).length);
    const old=cur.find(o=>o.n===i.n);if(!old)cur.push({n:i.n,g:G.includes(i.g)?i.g:'Other',sets,...([1,2,3].includes(i.e)?{e:i.e}:{}),...(platesOf(i).length?{p:platesOf(i)}:{}),...(Object.hasOwn(MN,i.mu||'')?{mu:i.mu}:{})});else if(!old.sets.length)old.sets=sets}
   if(cur.length){save(d,cur);c++}}
+ if(Array.isArray(v.rest)){REST=[...new Set([...REST,...v.rest.filter(x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x))])].sort();saveX();draw()}
  if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:3})).catch(()=>{});draw()}
  $('bbox').value='';say('Restored '+c+' day'+(c===1?'':'s')+'.');setTimeout(()=>say(''),5000)};
 drawHours();draw();
@@ -540,7 +563,7 @@ setInterval(tick,30000);document.addEventListener('visibilitychange',()=>documen
   db.doc('hours/current').onSnapshot(s=>{const v=s.exists&&s.data();if(v&&Array.isArray(v.special)&&v.checked>=H.checked){const o=H;H={...H,...v,special:v.special.map(a=>Array.isArray(a)?a:[a.from,a.to,...(a.open!=null?[a.open,a.close]:[])]),regular:v.regular?v.regular.map(a=>a&&!Array.isArray(a)?[a.open,a.close]:a):H.regular};try{drawHours()}catch(e){H=o;drawHours()}}},()=>{});
   db.collection(base).onSnapshot(s=>{if(pending)return;
    if(!ready&&s.metadata&&s.metadata.fromCache)return;
-   days={};s.docs.forEach(x=>{const v=x.data();if(v&&v.plan&&Array.isArray(v.plan.l)&&Array.isArray(v.plan.skip)&&v.plan.l.every(n=>MU[n]&&by[n]))PLAN=structuredClone(v.plan);if(v&&Array.isArray(v.fav))FAV=[...new Set([...v.fav,...(v.ver>=3?[]:['Bench press']),...(v.ver>=2?[]:['Pushup','Dumbbell press','Chest fly machine'])])];if(v&&v.date&&Array.isArray(v.items))days[v.date]=structuredClone(v.items)});
+   days={};s.docs.forEach(x=>{const v=x.data();if(v&&v.extra){REST=Array.isArray(v.rest)?v.rest.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];SORE=v.sore&&typeof v.sore==='object'?structuredClone(v.sore):{}}if(v&&v.plan&&Array.isArray(v.plan.l)&&Array.isArray(v.plan.skip)&&v.plan.l.every(n=>MU[n]&&by[n]))PLAN=structuredClone(v.plan);if(v&&Array.isArray(v.fav))FAV=[...new Set([...v.fav,...(v.ver>=3?[]:['Bench press']),...(v.ver>=2?[]:['Pushup','Dumbbell press','Chest fly machine'])])];if(v&&v.date&&Array.isArray(v.items))days[v.date]=structuredClone(v.items)});
    if(!ready){clearTimeout(slow);ready=true;$('add').disabled=$('radd').disabled=false;say('')}draw()},
    ()=>{clearTimeout(slow);say('Could not load your workouts. Close and reopen the app to try again.')});
  }catch(e){clearTimeout(slow);say('Saving is not available here. Open this page in Claude while signed in to log workouts.')}
