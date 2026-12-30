@@ -189,6 +189,7 @@ function drawHours(){
 const X=[
 ['Rowing machine','Cardio','c','Damper at 3 to 5. Push with your legs, lean back, then pull to your ribs.','5 rounds: 1 min hard, 1 min easy'],
 ['Treadmill','Cardio','c','Try walking on a steep incline without holding the rails.','20 min at a 6 to 10% incline'],
+['Stationary bike','Cardio','c','Set the seat so your knee stays slightly bent at the bottom.','15 min, steady'],
 ['Stair stepper','Cardio','c','Stand tall and keep your weight off the handles.','10 min, steady'],
 ['Upper body bike','Cardio','c','Sit tall and push and pull evenly with both arms.','6 rounds: 30 sec fast, 60 sec easy'],
 ['Elliptical','Cardio','c','Drive through your heels and use the handles.','15 min, harder every 5'],
@@ -242,6 +243,7 @@ row:F('M28 45l62 5M86 50v10M18 44L8 60M20 44l10 16M24 25l12-13')+O(18,34,14)+`<c
 run:P('M10 53h66',9)+F('M8 60h72M70 52l8-38M75 28H50')+P('M66 13h20',8),
 stair:F('M12 60h70M76 60V12M28 40V27l24-17h24')+P('M14 54h14V43h14V32h14V21h12',5)+P('M66 9h18',7),
 ell:F('M8 60h78M24 44l52 8M40 58l8-50M52 58L64 14M64 14l8-2')+O(24,42,14)+P('M44 47h16')+P('M42 8h14'),
+bike:F('M10 60h22M62 60h22M21 60l9-20M73 60L62 14M30 40L26 18M30 40l22 6 13-20M62 14l10-3')+O(66,44,13)+P('M16 16h20',8)+P('M56 9l8 5',6)+F('M44 45l5 10M44 45l-5-10')+P('M45 56h9M34 34h9',4),
 arm:F('M14 60h64M30 60V26M66 60V46M22 60h16')+O(30,22,12)+F('M30 22l14-9M30 22l-13 9')+P('M44 9v9M17 27v9',5)+P('M54 44h24')+P('M78 40V20'),
 climb:F('M20 60h54M40 60L54 4M66 60L50 20')+P('M36 34h16M46 48h16',5)+P('M42 14h10M56 8h10',5),
 rack:F('M22 60V5h52v55M13 60h18M65 60h18M4 24h88M22 42h8M74 42h-8')+P('M12 11v26M84 11v26',7)+P('M5 16v16M91 16v16',4),
@@ -274,10 +276,10 @@ push:F('M8 58h80M22 52l44-22M66 30v22M66 52h8')+P('M24 50l40-20',8)+`<circle cla
 plank:F('M8 58h80M20 50h4M64 38v14h14')+P('M22 48l44-12',8)+`<circle class="pf" cx="77" cy="29" r="7"/>`,
 out:`<circle class="pf" cx="56" cy="11" r="7"/>`+P('M52 22L44 38',9)+F('M44 38l14 7v14M43 39l-8 13H20M53 23l-15 2-7 10M54 24l8 10h12'),
 hr:P('M8 34h18l8-20 14 38 10-26 5 8h25',6)};
-const IC={'Rowing machine':'row',Treadmill:'run','Stair stepper':'stair','Upper body bike':'arm',Elliptical:'ell','Vertical climber':'climb',Squat:'rack','Leg press':'legp','Hack squat':'hack','Leg curl':'curl','Leg extension':'ext','Romanian deadlift':'bar','Kettlebell swing':'kb','Box jump':'box','Calf raise':'calf','Bench press':'bench',Pushup:'push','Dumbbell press':'dbp','Chest fly machine':'fly','Dumbbell incline press':'dbi','Chest press machine':'cp','Dumbbell shoulder press':'dbs','Lateral raise':'dbs','Rear lateral raise':'dbs','Overhead press':'bar','Assisted dip':'dip','Triceps extension':'tri','Lat pulldown':'lat',Pullup:'pull','Seated cable row':'srow','TRX row':'trx','Incline dumbbell row':'dbi','Dumbbell row':'db','Dumbbell curl':'dbc','Preacher curl':'pre',Abs:'ab','Hanging leg raise':'cap',Plank:'plank','Core roller':'roll','Medicine ball slam':'ball','Back extension':'back','Cable woodchop':'cab','Outdoor run':'out'};
+const IC={'Stationary bike':'bike','Rowing machine':'row',Treadmill:'run','Stair stepper':'stair','Upper body bike':'arm',Elliptical:'ell','Vertical climber':'climb',Squat:'rack','Leg press':'legp','Hack squat':'hack','Leg curl':'curl','Leg extension':'ext','Romanian deadlift':'bar','Kettlebell swing':'kb','Box jump':'box','Calf raise':'calf','Bench press':'bench',Pushup:'push','Dumbbell press':'dbp','Chest fly machine':'fly','Dumbbell incline press':'dbi','Chest press machine':'cp','Dumbbell shoulder press':'dbs','Lateral raise':'dbs','Rear lateral raise':'dbs','Overhead press':'bar','Assisted dip':'dip','Triceps extension':'tri','Lat pulldown':'lat',Pullup:'pull','Seated cable row':'srow','TRX row':'trx','Incline dumbbell row':'dbi','Dumbbell row':'db','Dumbbell curl':'dbc','Preacher curl':'pre',Abs:'ab','Hanging leg raise':'cap',Plank:'plank','Core roller':'roll','Medicine ball slam':'ball','Back extension':'back','Cable woodchop':'cab','Outdoor run':'out'};
 // ---------- muscles: each exercise has [main, helping]
 const MN={chest:'Chest',fd:'Front shoulders',sd:'Side shoulders',rd:'Rear shoulders',bi:'Biceps',tri:'Triceps',fore:'Forearms',abs:'Abs',obl:'Obliques',up:'Upper back',lat:'Lats',low:'Lower back',glu:'Glutes',quad:'Quads',ham:'Hamstrings',calf:'Calves'};
-const MU=Object.fromEntries(Object.entries({'Rowing machine':'quad glu lat up|ham bi low calf',Treadmill:'quad ham calf|glu','Stair stepper':'quad glu|ham calf','Upper body bike':'fd up|bi tri chest',Elliptical:'quad glu|ham calf up','Vertical climber':'quad glu|lat calf fd fore','Outdoor run':'quad ham calf|glu',
+const MU=Object.fromEntries(Object.entries({'Rowing machine':'quad glu lat up|ham bi low calf',Treadmill:'quad ham calf|glu','Stationary bike':'quad|glu ham calf','Stair stepper':'quad glu|ham calf','Upper body bike':'fd up|bi tri chest',Elliptical:'quad glu|ham calf up','Vertical climber':'quad glu|lat calf fd fore','Outdoor run':'quad ham calf|glu',
 Squat:'quad glu|ham low','Leg press':'quad glu|ham','Hack squat':'quad|glu','Leg curl':'ham|calf','Leg extension':'quad|','Romanian deadlift':'ham glu|low fore up','Kettlebell swing':'ham glu|low fore abs','Box jump':'quad glu calf|ham','Calf raise':'calf|',
 'Bench press':'chest|fd tri',Pushup:'chest|fd tri abs','Dumbbell press':'chest|fd tri','Chest fly machine':'chest|fd','Dumbbell incline press':'chest fd|tri','Chest press machine':'chest|fd tri','Dumbbell shoulder press':'fd|sd tri up','Lateral raise':'sd|fd up','Overhead press':'fd|sd tri up abs','Assisted dip':'chest tri|fd','Triceps extension':'tri|',
 'Lat pulldown':'lat|bi up rd',Pullup:'lat|bi up fore','Seated cable row':'up lat|bi rd','TRX row':'up lat|bi rd abs','Incline dumbbell row':'up rd sd|lat bi','Rear lateral raise':'rd|up','Dumbbell row':'lat up|bi rd','Dumbbell curl':'bi|fore','Preacher curl':'bi|fore',
@@ -380,7 +382,7 @@ $('f').onsubmit=e=>{e.preventDefault();if(!ready)return;
  const items=structuredClone(days[day]||[]);let it=items.find(i=>i.n===n);
  if(!it)items.push(it={n,g:by[n]?by[n].g:c?'Cardio':'Other',sets:[],...(!by[n]&&$('omu').value?{mu:$('omu').value}:{})});const got=c?s.m||s.d:s.r||s.w||s.s;if(got)it.sets.push(s);const was0=days[day]||[];
  save(day,items);(['w','r','ns','m','d'].forEach(i=>$(i).value=''),document.querySelectorAll('#fpl button').forEach(b=>b.setAttribute('aria-pressed',false)));say('Saved '+label(n)+(got?': '+setTxt(s):'')+'.',()=>{say('');save(day,was0)});if($('ex').value==='+')$('oname').value=''};
-let FAV=['Rowing machine','Treadmill','Bench press','Squat','Leg press','Leg curl','Leg extension','Lat pulldown','Pullup','Seated cable row','Dumbbell curl','Triceps extension','Pushup','Dumbbell press','Chest fly machine','Abs'],editing=false;
+let FAV=['Rowing machine','Treadmill','Stationary bike','Bench press','Squat','Leg press','Leg curl','Leg extension','Lat pulldown','Pullup','Seated cable row','Dumbbell curl','Triceps extension','Pushup','Dumbbell press','Chest fly machine','Abs'],editing=false;
 const btn=(n,on)=>`<button data-a="${esc(n)}" aria-pressed="${on}" ${ready?'':'disabled'}>${icon(n)}<b>${esc(label(n))}</b><small>${esc(musTxt(prior(n)))}</small>${(l=>l?`<small>${l}</small>`:'')(lastOf(n))}</button>`,lastOf=n=>{const k=keys().find(k=>days[k].some(i=>i.n===n));return k?ago(k):''},prior=n=>Object.values(days).flat().find(i=>i.n===n)||{n};
 function taps(){const did=new Set((days[provo().day]||[]).map(i=>i.n)),on=n=>editing?FAV.includes(n):did.has(n);
  $('fav').innerHTML=FAV.map(n=>btn(n,did.has(n))).join('');
@@ -394,7 +396,7 @@ const groupOf=n=>by[n]?by[n].g:(Object.values(days).flat().find(i=>i.n===n)||{})
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)return;const n=b.dataset.a;
  if(!editing||b.closest('#fav'))return toggle(n);
  const old=FAV;FAV=old.includes(n)?old.filter(x=>x!==n):[...old,n];taps();const f=FAV;
- q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:3})).catch(()=>{FAV=old;taps();say('That did not save. Try again.')})});
+ q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:4})).catch(()=>{FAV=old;taps();say('That did not save. Try again.')})});
 $('edit').onclick=()=>{editing=!editing;$('edit').textContent=editing?'Done':'Choose my main buttons';$('edit').setAttribute('aria-pressed',editing);taps()};
 // plates on bench and squat: one pair of each colour, on a 45 lb bar
 const PLATES=[25,35,45],BARBELL=['Bench press','Squat'],platesOf=i=>Array.isArray(i.p)?i.p.filter(x=>PLATES.includes(x)):[];
@@ -415,7 +417,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e]');if(
 const DUMB=['Dumbbell press','Dumbbell incline press','Dumbbell shoulder press','Lateral raise','Rear lateral raise','Incline dumbbell row','Dumbbell row','Dumbbell curl'],BODY=['Pushup','Pullup','Abs','Plank','Hanging leg raise','Core roller','TRX row','Box jump'];
 const colsOf=i=>{const has=k=>i.sets.some(x=>x[k]);
  if(i.n===RUN)return[['mi','Miles'],['m','Minutes']];
- if(light(i))return[['m','Minutes'],...(i.n==='Rowing machine'||has('d')?[['d','Meters']]:[]),...(['Treadmill','Elliptical'].includes(i.n)||has('mi')?[['mi','Miles']]:[])];
+ if(light(i))return[['m','Minutes'],...(i.n==='Rowing machine'||has('d')?[['d','Meters']]:[]),...(['Treadmill','Elliptical','Stationary bike'].includes(i.n)||has('mi')?[['mi','Miles']]:[])];
  return[...(BODY.includes(i.n)&&!has('w')?[]:[['w',DUMB.includes(i.n)?'Lb each hand':'Weight (lb)']]),['s','Sets'],['r','Reps']]};
 const lastSet=(n,day)=>{const k=keys().find(k=>k<day&&days[k].some(i=>i.n===n&&i.sets.some(x=>setTxt(x))));return k?days[k].find(i=>i.n===n).sets.find(x=>setTxt(x)):{}};
 const rowsOf=(i,day,a)=>{const C=colsOf(i),L=lastSet(i.n,day),rows=i.sets.length?i.sets:[{}];
@@ -550,7 +552,7 @@ $('brest').onclick=()=>{if(!ready)return;let v;try{v=JSON.parse($('bbox').value.
    const old=cur.find(o=>o.n===i.n);if(!old)cur.push({n:i.n,g:G.includes(i.g)?i.g:'Other',sets,...([1,2,3].includes(i.e)?{e:i.e}:{}),...(platesOf(i).length?{p:platesOf(i)}:{}),...(Object.hasOwn(MN,i.mu||'')?{mu:i.mu}:{})});else if(!old.sets.length)old.sets=sets}
   if(cur.length){save(d,cur);c++}}
  if(Array.isArray(v.rest)){REST=[...new Set([...REST,...v.rest.filter(x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x))])].sort();saveX();draw()}
- if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:3})).catch(()=>{});draw()}
+ if(Array.isArray(v.fav)&&v.fav.length){FAV=v.fav.filter(n=>typeof n==='string'&&n.length<=60);const f=FAV;q=q.then(()=>db.doc(base+'/_buttons').set({fav:f,ver:4})).catch(()=>{});draw()}
  $('bbox').value='';say('Restored '+c+' day'+(c===1?'':'s')+'.');setTimeout(()=>say(''),5000)};
 drawHours();draw();
 let was=provo().day;const tick=()=>{drawHours();if(provo().day!==was){was=provo().day;draw()}};
@@ -563,7 +565,7 @@ setInterval(tick,30000);document.addEventListener('visibilitychange',()=>documen
   db.doc('hours/current').onSnapshot(s=>{const v=s.exists&&s.data();if(v&&Array.isArray(v.special)&&v.checked>=H.checked){const o=H;H={...H,...v,special:v.special.map(a=>Array.isArray(a)?a:[a.from,a.to,...(a.open!=null?[a.open,a.close]:[])]),regular:v.regular?v.regular.map(a=>a&&!Array.isArray(a)?[a.open,a.close]:a):H.regular};try{drawHours()}catch(e){H=o;drawHours()}}},()=>{});
   db.collection(base).onSnapshot(s=>{if(pending)return;
    if(!ready&&s.metadata&&s.metadata.fromCache)return;
-   days={};s.docs.forEach(x=>{const v=x.data();if(v&&v.extra){REST=Array.isArray(v.rest)?v.rest.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];SORE=v.sore&&typeof v.sore==='object'?structuredClone(v.sore):{}}if(v&&v.plan&&Array.isArray(v.plan.l)&&Array.isArray(v.plan.skip)&&v.plan.l.every(n=>MU[n]&&by[n]))PLAN=structuredClone(v.plan);if(v&&Array.isArray(v.fav))FAV=[...new Set([...v.fav,...(v.ver>=3?[]:['Bench press']),...(v.ver>=2?[]:['Pushup','Dumbbell press','Chest fly machine'])])];if(v&&v.date&&Array.isArray(v.items))days[v.date]=structuredClone(v.items)});
+   days={};s.docs.forEach(x=>{const v=x.data();if(v&&v.extra){REST=Array.isArray(v.rest)?v.rest.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];SORE=v.sore&&typeof v.sore==='object'?structuredClone(v.sore):{}}if(v&&v.plan&&Array.isArray(v.plan.l)&&Array.isArray(v.plan.skip)&&v.plan.l.every(n=>MU[n]&&by[n]))PLAN=structuredClone(v.plan);if(v&&Array.isArray(v.fav))FAV=[...new Set([...v.fav,...(v.ver>=4?[]:['Stationary bike']),...(v.ver>=3?[]:['Bench press']),...(v.ver>=2?[]:['Pushup','Dumbbell press','Chest fly machine'])])];if(v&&v.date&&Array.isArray(v.items))days[v.date]=structuredClone(v.items)});
    if(!ready){clearTimeout(slow);ready=true;$('add').disabled=$('radd').disabled=false;say('')}draw()},
    ()=>{clearTimeout(slow);say('Could not load your workouts. Close and reopen the app to try again.')});
  }catch(e){clearTimeout(slow);say('Saving is not available here. Open this page in Claude while signed in to log workouts.')}
