@@ -62,7 +62,8 @@ svg.m{width:48px;height:32px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sore [data-sore="0"][aria-pressed=true]{background:#2f86ff;border-color:#2f86ff;color:#fff}.sore [data-sore="1"][aria-pressed=true]{background:#ffc832;border-color:#ffc832}.sore [data-sore="2"][aria-pressed=true]{background:#ff5a64;border-color:#ff5a64}
 #restb{width:100%;margin-top:14px}#days .r i{background:#2b3a86;color:#fff}#days button{all:unset;cursor:pointer;text-align:center;display:block}#days button:focus-visible{outline:3px solid var(--blue);border-radius:10px}
 .eff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.eff button{font-weight:500;background:none;color:var(--soft)}.eff [aria-pressed=true]{color:#10163a;font-weight:600;background:#ffd84a;border-color:#ffd84a}.eff [data-e="2"][aria-pressed=true]{background:#ff9d3c;border-color:#ff9d3c}.eff [data-e="3"][aria-pressed=true]{background:#ff6b70;border-color:#ff6b70}
-#msg.ask{flex-wrap:wrap}#msg.ask .eff{width:100%;margin:0 0 4px}#msg.ask .eff button{background:#e7ebfa;color:#10163a}
+#msg.ask{flex-wrap:wrap}#msg.ask .inp{width:100%;margin:0}#msg.ask .inp label{color:#4b5478}#msg.ask .inp input{background:#e7ebfa;color:#10163a;border-color:#c5cdea}#msg.ask .inp input::placeholder{color:#8089a8}
+#msg.ask .eff{width:100%;margin:0 0 4px}#msg.ask .eff button{background:#e7ebfa;color:#10163a}
 #mins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}#mins button{padding:8px 4px}#mins [aria-pressed=true]{background:#fff;color:#10163a}
 .pl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.pl:first-child{margin-top:16px}.pl small{display:block;color:var(--soft);font-size:14px}.pl button{font-size:15px;min-height:44px;padding:6px 12px}.pl .bt{display:flex;gap:6px}.pl .sw{background:none;border:0;color:var(--soft);padding:6px}.pl.ok b{color:var(--soft)}
 .sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -390,8 +391,8 @@ function taps(){const did=new Set((days[provo().day]||[]).map(i=>i.n)),on=n=>edi
  $('all').innerHTML=(editing?'<p class="soft" style="margin-top:12px">Tap to add or remove a main button. Tap Done when finished.</p>':'')+[...G.map(g=>[g,X.filter(x=>x.g===g).map(x=>x.n)]),['Yours',mine]].filter(a=>a[1].length).map(([g,l])=>`<h3>${g}</h3><div class="tap">${l.map(n=>btn(n,on(n))).join('')}</div>`).join('')}
 function toggle(n){const day=provo().day,old=days[day]||[],has=old.some(i=>i.n===n);
  save(day,has?old.filter(i=>i.n!==n):[...old,{n,g:groupOf(n),sets:[],...(prior(n).mu?{mu:prior(n).mu}:{})}]);
- say(has?'Removed '+label(n)+'.':label(n)+': how hard?',()=>{say('');save(day,has?old:(days[day]||[]).filter(i=>i.n!==n))});
- if(!has){clearTimeout(sayT);sayT=setTimeout(()=>say(''),9000);$('msg').insertAdjacentHTML('beforeend',plBtns({n},day)+effBtns({n},day));$('msg').classList.add('ask')}}
+ say(has?'Removed '+label(n)+'.':label(n)+(light({n,g:groupOf(n)})?(c=>c.length>1?': time or '+c[1][1].toLowerCase()+'?':': how long?')(colsOf({n,g:'Cardio',sets:[]})):': how hard?'),()=>{say('');save(day,has?old:(days[day]||[]).filter(i=>i.n!==n))});
+ if(!has){clearTimeout(sayT);sayT=setTimeout(()=>say(''),9000);$('msg').insertAdjacentHTML('beforeend',(light({n,g:groupOf(n)})?rowsOf({n,g:'Cardio',sets:[]},day,0):'')+plBtns({n},day)+effBtns({n},day));$('msg').classList.add('ask')}}
 const groupOf=n=>by[n]?by[n].g:(Object.values(days).flat().find(i=>i.n===n)||{}).g||'Other';
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)return;const n=b.dataset.a;
  if(!editing||b.closest('#fav'))return toggle(n);
@@ -412,7 +413,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-pl]');if
  if(box){b.setAttribute('aria-pressed',nw.includes(w));box.querySelector('.plt').textContent=plText(it);clearTimeout(sayT);sayT=setTimeout(()=>say(''),9000)}});
 const effBtns=(i,day)=>`<div class="eff" role="group" aria-label="How hard was ${esc(label(i.n))}">${[1,2,3].map(e=>`<button data-e="${e}" data-en="${esc(i.n)}" data-ed="${day}" aria-pressed="${i.e===e}">${EFF[e]}</button>`).join('')}</div>`;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e]');if(!b||!ready)return;const{en,ed}=b.dataset,e=+b.dataset.e,items=structuredClone(days[ed]||[]),it=items.find(i=>i.n===en);if(!it)return;
- if(it.e===e&&!b.closest('#msg'))delete it.e;else it.e=e;save(ed,items);if(b.closest('#msg')){say(label(en)+' was '+EFF[e].toLowerCase()+'.');sayT=setTimeout(()=>say(''),2000)}});
+ if(it.e===e&&!b.closest('#msg'))delete it.e;else it.e=e;save(ed,items);if(b.closest('#msg')&&light(it)){b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));clearTimeout(sayT);sayT=setTimeout(()=>say(''),6000)}else if(b.closest('#msg')){say(label(en)+' was '+EFF[e].toLowerCase()+'.');sayT=setTimeout(()=>say(''),2000)}});
 // weight, sets and reps are typed right on each exercise; every row is one entry in i.sets
 const DUMB=['Dumbbell press','Dumbbell incline press','Dumbbell shoulder press','Lateral raise','Rear lateral raise','Incline dumbbell row','Dumbbell row','Dumbbell curl'],BODY=['Pushup','Pullup','Abs','Plank','Hanging leg raise','Core roller','TRX row','Box jump'];
 const colsOf=i=>{const has=k=>i.sets.some(x=>x[k]);
@@ -430,7 +431,11 @@ let dirty='',dirtyT;const flush=()=>{if(!dirty)return;clearTimeout(dirtyT);const
 document.addEventListener('click',e=>{if(typing()&&e.target.closest('button,summary'))document.activeElement.blur();if(e.target.closest('button'))flush()},true);
 document.addEventListener('visibilitychange',()=>document.hidden&&flush());addEventListener('pagehide',flush);
 // wait before saving on blur: redrawing at once would remove the next box, or the button being tapped
-document.addEventListener('focusout',e=>{if(e.target.matches('input[data-f]'))setTimeout(()=>{if(!typing())flush()},400)});
+document.addEventListener('focusout',e=>{if(!e.target.matches('input[data-f]'))return;const pop=!!e.target.closest('#msg');setTimeout(()=>{if(typing())return;flush();if(pop){draw();clearTimeout(sayT);sayT=setTimeout(()=>say(''),6000)}},400)});
+document.addEventListener('focusin',e=>{if(e.target.closest('#msg input'))clearTimeout(sayT);lift()});
+// keep the popup above the phone keyboard
+const lift=()=>{const v=window.visualViewport,up=v&&document.activeElement&&document.activeElement.closest('#msg input')?innerHeight-v.height-v.offsetTop:0;$('msg').style.bottom=up>80?up+12+'px':''};
+if(window.visualViewport){visualViewport.addEventListener('resize',lift);visualViewport.addEventListener('scroll',lift)}document.addEventListener('focusout',()=>setTimeout(lift,60));
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&typing())e.target.blur()});
 document.addEventListener('input',e=>{const f=e.target;if(!f.matches('input[data-f]')||!ready)return;const{en,ed,b}=f.dataset,k=f.dataset.f,t=f.value.trim().replace(/,(?=\d{3})/g,'').replace(',','.'),v=t===''?0:+t;
  const bad=!(v>=0&&v<1e6)||((k==='s'||k==='r')&&v%1)||(k==='s'&&v>99);f.classList.toggle('bad',bad);if(bad)return;
