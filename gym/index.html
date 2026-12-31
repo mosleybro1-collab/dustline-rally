@@ -137,7 +137,7 @@ form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size
 .yt{display:inline-flex;align-items:center;min-height:44px;color:#b9c7ff;font-weight:600}
 </style>
 <section class="v" id="v-body" hidden><h2>Your body</h2>
-<div class="seg four" id="bmode"><button data-b="ex" aria-pressed="true">Exercises</button><button data-b="rest" aria-pressed="false">What to train</button><button data-b="day" aria-pressed="false">One day</button><button data-b="all" aria-pressed="false">Overall</button></div>
+<div class="seg four" id="bmode"><button data-b="all" aria-pressed="true">Overall</button><button data-b="rest" aria-pressed="false">What to train</button><button data-b="day" aria-pressed="false">One day</button><button data-b="ex" aria-pressed="false">Exercises</button></div>
 <div class="card" id="fig"><div id="stage"><div id="b3d" hidden></div><p id="bload" class="soft" hidden>Loading the 3D body…</p><svg id="body" viewBox="-32 0 264 404" role="img" aria-label="Body map. Use the muscle menu above it to pick a muscle."></svg>
 <svg id="ld" aria-hidden="true" hidden><path/><circle r="4.500"/></svg>
 <div id="pickw"><select id="pick" aria-label="Muscle"></select><b id="pst"></b></div><span id="side">Front</span><button id="turn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>Turn</button>
@@ -373,7 +373,7 @@ const BACK=[['up','M101 52L107 59C114 65 122 67 131 70 122 76 111 80 101 82Z',-2
 let bside='f';const sideHas=(v,m)=>(v==='f'?FRONT:BACK).some(a=>a[0]===m);
 const angles=[...new Set([...FRONT,...BACK].map(a=>a[2]))];
 const DEFS='<defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050a22" stop-opacity=".22"/></linearGradient><radialGradient id="fl"><stop offset="0" stop-color="#6f8dff" stop-opacity=".6"/><stop offset="1" stop-color="#6f8dff" stop-opacity="0"/></radialGradient>'+angles.map(a=>`<pattern id="p${a}" width="6" height="2.200" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><path d="M0 1.100h6" stroke="#0b1236" stroke-width=".45" opacity=".32"/></pattern>`).join('')+'</defs><ellipse cx="100" cy="384" rx="86" ry="15" fill="url(#fl)"/><ellipse cx="100" cy="384" rx="70" ry="10" fill="none" stroke="#6f8dff" stroke-opacity=".55"/><ellipse cx="100" cy="384" rx="86" ry="14" fill="none" stroke="#6f8dff" stroke-opacity=".25"/>';
-let bmode='ex',bday='',msel='',btab='ex',eq='f',v3=null,v3s=0,lastP=null;
+let bmode='all',bday='',msel='',btab='ex',eq='f',v3=null,v3s=0,lastP=null;
 try{eq=localStorage.getItem('gym-eq')||'f'}catch(e){}
 // equipment: b bodyweight, d dumbbells, everything else needs the gym
 const EQ={b:'Pushup,Bodyweight squat,Walking lunge,Glute bridge,Single-leg calf raise,Pike pushup,Diamond pushup,Bench dip,Dead hang,Pullup,Y raise,Bicycle crunch,Side plank,Bird dog,Abs,Plank,Hanging leg raise',d:'Dumbbell press,Dumbbell incline press,Dumbbell shoulder press,Lateral raise,Rear lateral raise,Incline dumbbell row,Dumbbell row,Dumbbell curl,Goblet squat,Split squat,Dumbbell deadlift,Hammer curl,Wrist curl,Farmer carry,Dumbbell shrug'},
@@ -646,7 +646,7 @@ function setRest(k){const on=REST.includes(k);REST=on?REST.filter(x=>x!==k):[...
 $('restb').onclick=()=>ready&&setRest(provo().day);
 $('days').onclick=e=>{const b=e.target.closest('[data-rd]');if(b&&ready)setRest(b.dataset.rd)};
 const show=v=>{for(const x of['today','body','explore','progress'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)};
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.v==='body'){bday='';msel='';bmode='ex';drawBody()}show(b.dataset.v);if(b.dataset.v==='body')load3d()}};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.v==='body'){bday='';msel='';bmode='all';drawBody()}show(b.dataset.v);if(b.dataset.v==='body')load3d()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||!ready)return;const[d,a,s]=b.dataset.x.split('|'),old=days[d],items=structuredClone(old);
  if(s<0)items.splice(a,1);else items[a].sets.splice(s,1);save(d,items);say('Removed.',()=>{say('');save(d,old)})});
 // ---------- recommendations: areas trained under 2 days a week, biggest gap first. picks = best option first; hits = everything that counts.
