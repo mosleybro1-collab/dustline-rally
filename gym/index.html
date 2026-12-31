@@ -103,7 +103,7 @@ form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size
 #how a{color:#b9c7ff}#how ul{padding-left:20px;margin:12px 0 4px}#how li{padding:5px 0}.empty{text-align:center;padding:34px 20px!important;justify-items:center}.dots{display:flex;gap:10px;margin:8px 0}.dots i{width:44px;height:8px;border-radius:4px;background:#ffffff30}.dots .on{background:#fff}
 </style>
 <style>
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px}.seg button{border:0;background:none;border-radius:11px;color:var(--soft)}.seg [aria-pressed=true]{background:#fff;color:#10163a}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px}.seg button{padding:8px 4px;border:0;background:none;border-radius:11px;color:var(--soft)}.seg [aria-pressed=true]{background:#fff;color:#10163a}
 #v-body{gap:18px}#bnav button{width:48px;padding:0;font-size:22px}#bnav b{font-size:18px}
 #fig{background:radial-gradient(ellipse at 50% 40%,#1c2450 0,#10152f 55%,#0b0f24 85%);padding:12px 0 18px;position:relative;overflow:hidden}
 #body{touch-action:pan-y;display:block;width:100%;height:min(560px,76vh);min-height:440px;transition:transform .16s ease-in}#body.turn{transform:scaleX(0)}
@@ -114,17 +114,17 @@ form{display:grid;gap:14px;padding-top:10px}label{display:grid;gap:5px;font-size
 #turn{position:absolute;right:14px;bottom:64px;display:flex;gap:8px;align-items:center;background:#0b1029cc}#turn svg{width:20px;height:20px}#side{position:absolute;left:18px;top:24px;font-weight:600}
 #cov{display:grid;gap:8px}#cov i{height:10px;border-radius:5px;background:var(--hi);overflow:hidden}#cov i b{display:block;height:100%;border-radius:5px;background:#59aaff;transition:width .3s}
 .key{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;padding:0 12px;font-size:14px;color:var(--soft)}.key span{display:flex;gap:6px;align-items:center}.key i{width:13px;height:13px;border-radius:4px}
-#mlist button{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:10px;padding:6px 8px;text-align:left;font-weight:500;min-height:44px}#mlist [aria-pressed=true]{background:var(--hi)}
+#mlist button{display:grid;grid-template-columns:104px minmax(0,1fr) 74px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:10px;padding:6px 8px;text-align:left;font-weight:500;min-height:44px}#mlist [aria-pressed=true]{background:var(--hi)}
 #mlist i{height:10px;border-radius:5px;background:#262e55;overflow:hidden}#mlist i b{display:block;height:100%;border-radius:5px}#mlist span:last-child{text-align:right;font-size:14px;color:var(--soft)}
 #mdet p{margin-top:8px}
 </style>
 <section class="v" id="v-body" hidden><h2>Muscles worked</h2>
-<div class="seg" id="bmode"><button data-b="day" aria-pressed="true">One day</button><button data-b="all" aria-pressed="false">Overall</button><button data-b="rest" aria-pressed="false">Recovery</button></div>
+<div class="seg" id="bmode"><button data-b="day" aria-pressed="true">One day</button><button data-b="all" aria-pressed="false">Overall</button><button data-b="rest" aria-pressed="false">What to train</button></div>
 <div class="row" id="bnav"><button id="bprev" aria-label="Day before">‹</button><b id="bday"></b><button id="bnext" aria-label="Day after">›</button></div>
-<div class="card" id="fig"><svg id="body" viewBox="-32 0 264 404" role="img" aria-label="Body map. The list below has the same information."></svg><span id="side">Front</span><button id="turn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>Turn</button><div class="key" id="key"></div></div>
 <div class="card" id="cov"></div>
+<div class="card" id="fig"><svg id="body" viewBox="-32 0 264 404" role="img" aria-label="Body map. The list below has the same information."></svg><span id="side">Front</span><button id="turn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>Turn</button><div class="key" id="key"></div></div>
 <div class="card" id="mdet" aria-live="polite"></div>
-<div class="card"><h3 style="margin-bottom:10px">Every muscle</h3><div id="mlist"></div></div>
+<div class="card"><h3 id="mlh" style="margin-bottom:10px">Every muscle</h3><div id="mlist"></div></div>
 <p class="soft" id="bnote"></p></section>
 <section class="v" id="v-explore" hidden><div><h2>Recommended for you</h2><p class="soft" id="rsub" style="margin-top:6px"></p></div>
 <div id="recs"></div><button id="more" hidden>Show other options</button>
@@ -293,7 +293,7 @@ let REST=[],SORE={};const saveX=()=>{const v={extra:1,rest:REST,sore:SORE};q=q.t
 const light=i=>(by[i.n]?by[i.n].g:i.g)==='Cardio'; // cardio tires a muscle less than lifting
 const restOf=(i,h,gap)=>(h||light(i)?3:4)+(i.e===3?1:i.e===1?-1:0)-gap;
 // recovery level for every muscle today; what you say you feel beats the estimate
-const restMap=()=>{const t=provo().day,o=Object.fromEntries(Object.keys(MN).map(m=>[m,{r:0,ago:7,last:'',said:null}]));
+const restMap=(t=provo().day)=>{const o=Object.fromEntries(Object.keys(MN).map(m=>[m,{r:0,ago:7,last:'',said:null}]));
  for(const k of keys())if(k<=t){const gap=Math.round((D(t)-D(k))/864e5);days[k].forEach(i=>musOf(i).forEach((ms,h)=>ms.forEach(m=>{const a=o[m];if(!a.last)a.last=k;if(!h&&!light(i))a.ago=Math.min(a.ago,gap);const S=SORE[m];if(S&&S.v===0&&k<S.d)return;a.r=Math.max(a.r,Math.min(3,restOf(i,h,gap)))})))}
  for(const m in o){const S=SORE[m];if(!S||!S.d||S.d>t)continue;const g=Math.round((D(t)-D(S.d))/864e5);if(g===0){o[m].said=S.v;o[m].r=[0,2,3][S.v]}else if(S.v)o[m].r=Math.max(o[m].r,Math.min(3,S.v+1-g+(S.v===2?1:0)))}
  return o};
@@ -321,11 +321,18 @@ let bside='f';const sideHas=(v,m)=>(v==='f'?FRONT:BACK).some(a=>a[0]===m);
 const angles=[...new Set([...FRONT,...BACK].map(a=>a[2]))];
 const DEFS='<defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050a22" stop-opacity=".22"/></linearGradient><radialGradient id="fl"><stop offset="0" stop-color="#6f8dff" stop-opacity=".6"/><stop offset="1" stop-color="#6f8dff" stop-opacity="0"/></radialGradient>'+angles.map(a=>`<pattern id="p${a}" width="6" height="2.200" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><path d="M0 1.100h6" stroke="#0b1236" stroke-width=".45" opacity=".32"/></pattern>`).join('')+'</defs><ellipse cx="100" cy="384" rx="86" ry="15" fill="url(#fl)"/><ellipse cx="100" cy="384" rx="70" ry="10" fill="none" stroke="#6f8dff" stroke-opacity=".55"/><ellipse cx="100" cy="384" rx="86" ry="14" fill="none" stroke="#6f8dff" stroke-opacity=".25"/>';
 let bmode='day',bday='',msel='';
+// first day each muscle is good to go, by running the same estimate forward
+const readyDays=()=>{const t=provo().day,o={};for(let n=0;n<9;n++){const k=plus(t,n),M=restMap(k);for(const m in M)if(!(m in o)&&(M[m].r<=1||n===8))o[m]=n}return o};
+const dayName=n=>n<1?'today':n===1?'tomorrow':fmt(plus(provo().day,n),{weekday:'long'});
+const PARTS=[['chest',['chest']],['back',['lat','up']],['shoulders',['fd','sd','rd']],['arms',['bi','tri']],['core',['abs','obl']],['legs',['quad','ham','glu']]];
+const andList=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+const trainLine=M=>{const at=f=>PARTS.filter(p=>f(Math.max(...p[1].map(m=>M[m].r)))).map(p=>p[0]),go=at(r=>r<=1),easy=at(r=>r===2);
+ return go.length===PARTS.length?'Everything is good to go.':go.length?'Good day for '+andList(go)+'.':easy.length?'Go light today: '+andList(easy)+'.':'Best day for rest or easy cardio.'};
 function drawBody(){
  const t=provo().day,rest=bmode==='rest',one=bmode==='day',k0=bday||t,D0=one?(days[k0]?[k0]:[]):keys().filter(k=>k<=t),A=Object.fromEntries(Object.keys(MN).map(m=>[m,{s:0,d:new Set,x:{},r:0,last:''}]));
  D0.forEach(k=>{const gap=Math.round((D(t)-D(k))/864e5);days[k].forEach(i=>musOf(i).forEach((ms,h)=>ms.forEach(m=>{const a=A[m];a.s+=(h?.5:1)*effOf(i);a.d.add(k);if(!a.last)a.last=k;const e=a.x[i.n]||(a.x[i.n]={c:0,h});e.c++})))});
- const mx=Math.max(0,...Object.values(A).map(a=>a.s)),N=rest?['Ready','Ready','Recovering','Resting']:['Not worked','Light','Medium','High'];
- const RM=rest?restMap():null;const lv=m=>{const v=A[m].s;return rest?Math.max(1,RM[m].r):!v?0:one?(v<1?1:v<1.5?2:3):(v<=mx/3?1:v<=mx*2/3?2:3)},cl=m=>(rest?'a':'l')+lv(m);
+ const mx=Math.max(0,...Object.values(A).map(a=>a.s)),N=rest?['Good to go','Good to go','Go light','Skip today']:['Not worked','Light','Medium','High'];
+ const RM=rest?restMap():null,RD=rest?readyDays():null;const lv=m=>{const v=A[m].s;return rest?Math.max(1,RM[m].r):!v?0:one?(v<1?1:v<1.5?2:3):(v<=mx/3?1:v<=mx*2/3?2:3)},cl=m=>(rest?'a':'l')+lv(m);
  const col=rest?['','#2f86ff','#ffc832','#ff2b3a']:['#2b3357','#ffd84a','#ff8c1a','#ff2b3a'];
  if(msel&&!sideHas(bside,msel))bside=bside==='f'?'b':'f';
  const V=bside==='f'?FRONT:BACK,half=`<path class="sil" d="${SIL}"/><path class="sil" d="${HEAD}"/>`+V.map(([m,d,a])=>(m&&!rest&&lv(m)===3?`<path class="glow" d="${d}"/>`:'')).join('')+V.map(([m,d,a])=>`<path class="${m?'mu '+cl(m)+(m===msel?' sel':''):'deco'}"${m?` data-m="${m}"`:''} d="${d}"/><path class="ov" fill="url(#p${a})" d="${d}"/><path class="ov" fill="url(#gs)" d="${d}"/>`+(m&&m===msel?`<path class="pulse" d="${d}"/>`:'')).join('');
@@ -337,12 +344,12 @@ function drawBody(){
  document.querySelectorAll('#bmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===bmode));
  $('bnav').hidden=!one;$('bday').textContent=k0===t?'Today':fmt(k0,{weekday:'short',month:'short',day:'numeric'});$('bnext').disabled=k0>=t;
  const all=Object.keys(MN),hit=all.filter(m=>rest?lv(m)===1:A[m].s).length;
- $('cov').innerHTML=`<div class="row"><b>${rest?'Ready to train':one?(k0===t?'Muscles worked today':'Muscles worked this day'):'Muscles worked so far'}</b><b>${hit} of ${all.length}</b></div><i><b style="width:${hit/all.length*100}%"></b></i>`;
- $('mlist').innerHTML=all.sort((a,b)=>rest?lv(b)-lv(a):A[b].s-A[a].s).map(m=>`<button data-m="${m}" aria-pressed="${m===msel}"><span>${MN[m]}</span><i><b style="width:${rest?[0,100,55,15][lv(m)]:mx?A[m].s/mx*100:0}%;background:${col[lv(m)]}"></b></i><span>${rest||one?N[lv(m)].replace('Not worked','None').replace('Recovering','Almost'):A[m].d.size+(A[m].d.size===1?' day':' days')}</span></button>`).join('');
+ $('cov').innerHTML=rest?`<h3>${trainLine(RM)}</h3><p class="soft">${hit} of ${all.length} muscles are good to go.</p>`:`<div class="row"><b>${one?(k0===t?'Muscles worked today':'Muscles worked this day'):'Muscles worked so far'}</b><b>${hit} of ${all.length}</b></div><i><b style="width:${hit/all.length*100}%"></b></i>`;$('mlh').textContent=rest?'When it\'s good to go':'Every muscle';
+ $('mlist').innerHTML=all.sort((a,b)=>rest?RD[a]-RD[b]||lv(a)-lv(b)||RM[b].ago-RM[a].ago:A[b].s-A[a].s).map(m=>`<button data-m="${m}" aria-pressed="${m===msel}"><span>${MN[m]}</span><i><b style="width:${rest?[0,100,55,15][lv(m)]:mx?A[m].s/mx*100:0}%;background:${col[lv(m)]}"></b></i><span>${rest?(RD[m]<1?'Now':RD[m]===1?'Tomorrow':fmt(plus(t,RD[m]),{weekday:'short'})):one?N[lv(m)].replace('Not worked','None'):A[m].d.size+(A[m].d.size===1?' day':' days')}</span></button>`).join('');
  if(!msel)$('mdet').innerHTML=mx||rest?(rest?'<h3>Sore somewhere?</h3><p class="soft">Tap the muscle and say how it feels. That updates the map and your workout plan.</p>':'<h3>Tap a muscle</h3><p class="soft">See what worked it and which exercises train it.</p>'):`<h3>${one?'Nothing logged this day':'Nothing logged yet'}</h3><p class="soft">Log an exercise and its muscles light up here. Tap any muscle to see what trains it.</p>`;
  else{const a=A[msel],xs=Object.entries(a.x).sort((p,q)=>p[1].h-q[1].h||q[1].c-p[1].c),tr=X.filter(x=>MU[x.n][0].includes(msel)).map(x=>label(x.n));
-  $('mdet').innerHTML=`<div class="row"><h3>${MN[msel]}</h3><b>${N[lv(msel)]}</b></div>`+(rest?`<p>${a.last?'Last worked '+ago(a.last).toLowerCase()+'.':'Not worked yet.'} How does it feel today?</p><div class="eff sore" role="group" aria-label="How sore">${['Not sore','A little','Very sore'].map((x,v)=>`<button data-sore="${v}" aria-pressed="${RM[msel].said===v}">${x}</button>`).join('')}</div>`:xs.length?`<p>${one?'Worked by':`Worked on ${a.d.size} day${a.d.size>1?'s':''} by`} ${xs.map(([n,e])=>esc(label(n))+(e.h?' (helping)':'')+(!one&&e.c>1?' '+e.c+' times':'')).join(', ')}.</p>`:'')+(tr.length?`<p class="soft">Exercises that train it: ${tr.join(', ')}.</p>`:msel==='fore'?'<p class="soft">Pullups, curls and deadlifts all train your grip.</p>':'')}
- $('bnote').textContent=rest?'A muscle you trained directly rests that day and the next, recovers for two more, then shows ready. Hard exercises add a day and easy ones take one off. This is an estimate, so what you tell it about soreness always wins.':one?'A main muscle counts fully and a helping muscle counts half. Hard exercises count more and easy ones count less.':'Overall compares each muscle with your most worked one. Helping muscles count half. Hard exercises count more and easy ones count less.'}
+  $('mdet').innerHTML=`<div class="row"><h3>${MN[msel]}</h3><b>${N[lv(msel)]}</b></div>`+(rest?`<p><b>${lv(msel)===1?'Good to go today':lv(msel)===2?'Go light today, good to go '+dayName(RD[msel]):'Skip it today, good to go '+dayName(RD[msel])}.</b></p><p>${a.last?'Last worked '+ago(a.last).toLowerCase()+'.':'Not worked yet.'} How does it feel today?</p><div class="eff sore" role="group" aria-label="How sore">${['Not sore','A little','Very sore'].map((x,v)=>`<button data-sore="${v}" aria-pressed="${RM[msel].said===v}">${x}</button>`).join('')}</div>`:xs.length?`<p>${one?'Worked by':`Worked on ${a.d.size} day${a.d.size>1?'s':''} by`} ${xs.map(([n,e])=>esc(label(n))+(e.h?' (helping)':'')+(!one&&e.c>1?' '+e.c+' times':'')).join(', ')}.</p>`:'')+(tr.length?`<p class="soft">Exercises that train it: ${tr.join(', ')}.</p>`:msel==='fore'?'<p class="soft">Pullups, curls and deadlifts all train your grip.</p>':'')}
+ $('bnote').textContent=rest?'After you train a muscle, skip it the next day, go light the day after, then it is good to go. Hard exercises add a day and easy ones take one off. This is an estimate, so what you say about soreness always wins.':one?'A main muscle counts fully and a helping muscle counts half. Hard exercises count more and easy ones count less.':'Overall compares each muscle with your most worked one. Helping muscles count half. Hard exercises count more and easy ones count less.'}
 const flip=()=>{$('body').classList.add('turn');setTimeout(()=>{bside=bside==='f'?'b':'f';if(msel&&!sideHas(bside,msel))msel='';drawBody();$('body').classList.remove('turn')},160)};
 $('turn').onclick=flip;
 let sx=null,sy=0;$('body').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});addEventListener('pointercancel',()=>sx=null);addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(e.clientY-sy)*1.5)flip();sx=null});
@@ -500,7 +507,7 @@ function recs(){
 // ---------- today's plan: rested muscles first, about 7 minutes per lift, 10 minutes of cardio in longer sessions
 let PLAN=null;const HOME=['Pushup','Plank','Abs'];
 const gymOpen=()=>{const n=provo();return hours(n.day).r.some(a=>n.h<a[1]-.25)};
-const need=restMap;
+const need=()=>restMap();
 function pickLifts(n,home,have,skipSet){
  const o=need(),out=[],seen={},done=new Set(Object.values(days).flat().map(i=>i.n)),today=new Set((days[provo().day]||[]).map(i=>i.n)),core=new Set(AREAS.flatMap(a=>a.picks));
  have.forEach(x=>musOf({n:x}).forEach((ms,h)=>ms.forEach(m=>seen[m]=(seen[m]||0)+(h?.4:1))));
@@ -522,11 +529,11 @@ function drawPlan(){const t=provo().day,P=PLAN&&PLAN.date===t?PLAN:null,did=new 
  const row=(n,txt,sw)=>`<div class="pl ${did.has(n)?'ok':''}">${icon(n)}<div><b>${esc(label(n))}</b><small>${txt}</small></div><div class="bt">${did.has(n)?'<b>Done</b>':(sw?`<button class="sw" data-sw="${n}">Swap</button>`:'')+`<button data-do="${n}">Done</button>`}</div></div>`;
  const warm=P.l.length?`<div class="pl">${icon(P.home?'Outdoor run':'Rowing machine')}<div><b>Warm up</b><small>${P.home?'5 min brisk walk or easy jog':'5 min easy rowing, then a light set of each lift'}</small></div></div>`:'';
  $('plist').innerHTML=warm+P.l.map(n=>row(n,by[n].go+'.'+last(n),!P.home)).join('')+(P.c?row(P.c,'10 min, steady',false):'');
- $('pnote').textContent=!P.l.length?'Your muscles are still resting. Take the day off, or go for an easy walk or some light cardio.':P.home?'The gym is closed for the rest of today, so this plan needs no equipment. An outdoor run works well too.':'Picked from muscles that have rested and that you have not trained lately. Rest 1 to 2 minutes between sets.'}
+ $('pnote').textContent=!P.l.length?'Nothing is good to go yet. Take the day off, or go for an easy walk or some light cardio.':P.home?'The gym is closed for the rest of today, so this plan needs no equipment. An outdoor run works well too.':'Picked from muscles that are good to go and that you have not trained lately. Rest 1 to 2 minutes between sets.'}
 $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ready)return;const d=b.dataset;
  if(d.min)makePlan(+d.min);else if(d.do)toggle(d.do);
  else if(d.sw){let sk=[...PLAN.skip,d.sw],keep=PLAN.l.filter(n=>n!==d.sw),[n]=pickLifts(1,false,keep,sk);if(!n){sk=[d.sw];[n]=pickLifts(1,false,keep,sk)}
-  if(!n){say('No other rested option right now.');sayT=setTimeout(()=>say(''),4000);return}setPlan({...PLAN,skip:sk,l:PLAN.l.map(x=>x===d.sw?n:x)})}});
+  if(!n){say('No other option is good to go right now.');sayT=setTimeout(()=>say(''),4000);return}setPlan({...PLAN,skip:sk,l:PLAN.l.map(x=>x===d.sw?n:x)})}});
 $('recs').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&ready&&!(days[provo().day]||[]).some(i=>i.n===b.dataset.t))toggle(b.dataset.t)};
 $('more').onclick=()=>{skip++;recs();scrollTo(0,0)};
 function draw(){
