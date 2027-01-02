@@ -272,7 +272,7 @@ function grow(l){const b=p.len;p.len=l;
  return p.len-b}
 function heart(){if(p.hearts<3){p.hearts++;return true}}
 function eat(n,i){npcs.splice(i,1);stats.ate++;combo=comboT>0?combo+1:1;comboT=2.2;
- const d=grow(Math.cbrt(p.len**3+.14*n.len**3*(1+Math.min(combo-1,8)*.08)));
+ const d=grow(Math.cbrt(p.len**3+.22*n.len**3*(1+Math.min(combo-1,8)*.08)));
  bubbles(n.x,n.y,16,n.len*.9,p.len*.022);rings.push({x:n.x,y:n.y,r:n.len*.3,m:n.len,t:1});pop(n.x,n.y,'+'+d.toFixed(2)+' m'+(combo>2?'  ×'+combo:''));
  hitStop=.035;sfx.eat(combo);if(stats.ate%15==0)heart()}
 function hurt(n){if(inv>0)return;p.hearts--;inv=2.2;shake=1;hitStop=.09;sfx.hurt();combo=0;bubbles(p.x,p.y,18,p.len*.8,p.len*.03);
@@ -325,9 +325,9 @@ function step(dt){
  // treasure
  for(let i=items.length-1;i>=0;i--){const o=items[i],d=Math.hypot(o.x-p.x,o.y-p.y),md=Math.min(d,Math.hypot(o.x-mx,o.y-my));if(d>far){items.splice(i,1);continue}
   if(mode!='play')continue;if(md<p.len*1.1){const k=dt*6;o.x+=(p.x-o.x)*k;o.y+=(p.y-o.y)*k}
-  if(md<p.len*.3+o.r){items.splice(i,1);if(o.k=='pearl'){stats.gold++;const g1=grow(p.len*1.0025);sfx.pearl(o.i);glint(o.x,o.y,5,p.len*.35);if(mode!='play')return}
+  if(md<p.len*.3+o.r){items.splice(i,1);if(o.k=='pearl'){stats.gold++;const g1=grow(p.len*1.0035);sfx.pearl(o.i);glint(o.x,o.y,5,p.len*.35);if(mode!='play')return}
    else{stats.gold++;frenzyT=9;say('Feeding frenzy: eat whales bigger than you');sfx.chest();glint(o.x,o.y,20,p.len*.5)}}}
- if(mode=='play'){const c0=Math.floor((uP-.9)/1.55);for(let c=c0-1;c<=c0+1;c++){if(opened.has(c))continue;const q=chestAt(c),x=xOf(q.u),y=floorU(q.u)*D,r=.035*D;if(Math.min(Math.hypot(x-p.x,y-r-p.y),Math.hypot(x-mx,y-r-my))<p.len*.42+r){opened.add(c);stats.gold++;const h=heart(),d=grow(p.len*1.05);sfx.chest();glint(x,y-r,26,p.len*.6);rings.push({x,y:y-r,r,m:p.len,t:1,c:'#ffc83d'});pop(x,y-r*2,'Treasure +'+d.toFixed(2)+' m'+(h?', heart back':''),'#ffd95e');if(mode!='play')return}}
+ if(mode=='play'){const c0=Math.floor((uP-.9)/1.55);for(let c=c0-1;c<=c0+1;c++){if(opened.has(c))continue;const q=chestAt(c),x=xOf(q.u),y=floorU(q.u)*D,r=.035*D;if(Math.min(Math.hypot(x-p.x,y-r-p.y),Math.hypot(x-mx,y-r-my))<p.len*.42+r){opened.add(c);stats.gold++;const h=heart(),d=grow(p.len*1.065);sfx.chest();glint(x,y-r,26,p.len*.6);rings.push({x,y:y-r,r,m:p.len,t:1,c:'#ffc83d'});pop(x,y-r*2,'Treasure +'+d.toFixed(2)+' m'+(h?', heart back':''),'#ffd95e');if(mode!='play')return}}
   if((pearlT-=dt)<0){pearlT=rr(8,13);const a=Math.cos(p.a)>=0?1:-1,x0=p.x+a*W/cam.s*.6,y0=cl(p.y+rr(-.35,.35)*D,D*.08,floorAt(x0)*.8),w=rr(-.5,.5);for(let i=0;i<6;i++){const x=x0+a*i*p.len*.55;items.push({k:'pearl',i,x,y:cl(y0+Math.sin(i*.7+w)*p.len*.5,p.len*.2,floorAt(x)-p.len*.25),r:p.len*.075})}}
   if((crownT-=dt)<0){crownT=rr(35,50);const a=R()<.5?-1:1,x=p.x+a*W/cam.s*.62;items.push({k:'crown',x,y:cl(p.y+rr(-.2,.2)*D,p.len*.4,floorAt(x)-p.len*.5),r:p.len*.17})}}
  if((spawnT-=dt)<0){spawnT=.3;if(npcs.length<(W*H>5e5?24:19))spawn(false)}
